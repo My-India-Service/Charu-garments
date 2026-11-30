@@ -1,25 +1,21 @@
-# Fix 503 — Stripe crash + pull latest (run on SpidyHost Terminal NOW)
+# Fix blank /admin/ (LiteSpeed was serving Vite source index.html)
+# After pulling this fix:
 
 source ~/nodevenv/charustore.in/20/bin/activate
 cd ~/charustore.in
-git pull origin live_spidy
-# cPanel → Setup Node.js App → Application startup file = app.cjs → Save
-# then Restart (or:)
+git pull origin main
 touch tmp/restart.txt
 
-# Verify:
-# https://charustore.in/api/health
-# https://charustore.in/
-# https://charustore.in/admin/
-
-# If still 503: tail -n 40 stderr.log
+# Verify admin HTML has /admin/assets/index-....js (NOT /src/main.jsx):
+# curl -k https://charustore.in/admin/ | head
+# Browser: https://charustore.in/admin/  then Cmd+Shift+R
 
 
-# --- after code updates ---
+# --- routine updates (main) ---
 source ~/nodevenv/charustore.in/20/bin/activate
 cd ~/charustore.in
-git pull origin live_spidy
-ls frontend/dist/index.html admin/dist/index.html
+git pull origin main
+ls frontend/dist/index.html admin/dist/index.html admin/.htaccess
 # if package.json deps changed: npm install
 touch tmp/restart.txt
 
@@ -29,7 +25,8 @@ source ~/nodevenv/charustore.in/20/bin/activate
 cd ~/charustore.in
 git init
 git remote add origin https://github.com/My-India-Service/Charu-garments.git
-git fetch origin live_spidy
-git checkout -f -B live_spidy origin/live_spidy
+git fetch origin main
+git checkout -f -B main origin/main
 npm install
+# cPanel startup file = app.cjs
 touch tmp/restart.txt

@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /admin/
+RewriteRule ^$ dist/index.html [L]
+RewriteRule ^index\.html$ dist/index.html [L]
+RewriteRule ^assets/(.*)$ dist/assets/$1 [L]
+RewriteRule ^favicon\.(.*)$ dist/favicon.$1 [L]
+RewriteRule ^icons\.svg$ dist/icons.svg [L]
