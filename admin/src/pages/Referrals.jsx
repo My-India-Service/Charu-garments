@@ -9,6 +9,8 @@ const empty = {
   discountValue: 50,
   minOrder: 0,
   referrerCredit: 50,
+  signupReferrerAmount: 0,
+  signupFriendAmount: 0,
 };
 
 const Referrals = ({ token }) => {
@@ -65,7 +67,7 @@ const Referrals = ({ token }) => {
       <div>
         <h1 className="text-xl font-medium text-gray-800">Referrals</h1>
         <p className="text-sm text-gray-500 mt-1">
-          A friend gets this discount on their first order. The referrer is paid into their wallet after delivery.
+          Set how much goes into each wallet when a friend signs up with a referral code. Use 0 to turn a bonus off. The first-order discount below is separate and is still paid after delivery.
         </p>
       </div>
 
@@ -73,6 +75,30 @@ const Referrals = ({ token }) => {
         onSubmit={onSubmit}
         className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col gap-4 max-w-xl"
       >
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Referrer gets on signup ({currency})</span>
+          <input
+            name="signupReferrerAmount"
+            type="number"
+            min="0"
+            required
+            value={form.signupReferrerAmount ?? 0}
+            onChange={onChange}
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">New friend gets on signup ({currency})</span>
+          <input
+            name="signupFriendAmount"
+            type="number"
+            min="0"
+            required
+            value={form.signupFriendAmount ?? 0}
+            onChange={onChange}
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input
             type="checkbox"

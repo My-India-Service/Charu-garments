@@ -70,6 +70,11 @@ const Sellers = ({ token }) => {
               <p className="font-medium text-gray-900">{seller.shopName}</p>
               <p className="text-sm text-gray-500">{seller.name} · {seller.email} · {seller.shopPhone}</p>
               <p className="text-xs uppercase tracking-wide text-slate-500">{seller.sellerStatus}</p>
+              <p className="text-xs text-gray-400">
+                {seller.shippingMode === "own"
+                  ? `Own courier${seller.ownCourierName ? ` · ${seller.ownCourierName}` : ""}`
+                  : "Charu Store shipping"}
+              </p>
             </div>
             <div className="flex gap-2">
               {seller.sellerStatus !== "approved" && (

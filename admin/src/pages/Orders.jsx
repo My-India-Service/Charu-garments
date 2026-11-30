@@ -17,25 +17,31 @@ const STATUS_CONFIG = {
   "Order Placed": {
     pill: "bg-gray-100 text-gray-600 border border-gray-200",
     dot: "bg-gray-400",
-    bar: "w-1/5",
+    bar: "w-1/6",
     barColor: "bg-gray-400",
   },
   Packing: {
     pill: "bg-amber-50 text-amber-700 border border-amber-200",
     dot: "bg-amber-400",
-    bar: "w-2/5",
+    bar: "w-2/6",
     barColor: "bg-amber-400",
+  },
+  "Ready to Dispatch": {
+    pill: "bg-orange-50 text-orange-700 border border-orange-200",
+    dot: "bg-orange-500",
+    bar: "w-3/6",
+    barColor: "bg-orange-500",
   },
   Shipped: {
     pill: "bg-blue-50 text-blue-700 border border-blue-200",
     dot: "bg-blue-500",
-    bar: "w-3/5",
+    bar: "w-4/6",
     barColor: "bg-blue-500",
   },
   "Out for delivery": {
     pill: "bg-purple-50 text-purple-700 border border-purple-200",
     dot: "bg-purple-500",
-    bar: "w-4/5",
+    bar: "w-5/6",
     barColor: "bg-purple-500",
   },
   Delivered: {
@@ -56,6 +62,7 @@ const STATUS_FILTERS = [
   { key: "all", label: "All Orders" },
   { key: "Order Placed", label: "Placed" },
   { key: "Packing", label: "Packed" },
+  { key: "Ready to Dispatch", label: "Ready" },
   { key: "Shipped", label: "Shipped" },
   { key: "Out for delivery", label: "Out for Delivery" },
   { key: "Delivered", label: "Delivered" },
@@ -645,6 +652,20 @@ const Orders = ({ token }) => {
                     </div>
                   </div>
 
+                  {order.shipments?.length > 0 && (
+                    <div className="mb-4 flex flex-wrap gap-1.5">
+                      {order.shipments.map((shipment) => (
+                        <span
+                          key={shipment.sellerId || "charu"}
+                          className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600"
+                        >
+                          {shipment.sellerName}: {shipment.status}
+                          {shipment.shippingMode === "own" ? " · own courier" : " · Charu Store"}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {order.status === "Out for delivery" && order.deliveryOtp && (
                     <div className="mb-4 rounded-xl border border-purple-100 bg-purple-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
@@ -765,6 +786,7 @@ const Orders = ({ token }) => {
                       >
                         <option>Order Placed</option>
                         <option>Packing</option>
+                        <option>Ready to Dispatch</option>
                         <option>Shipped</option>
                         <option>Out for delivery</option>
                         <option>Delivered</option>

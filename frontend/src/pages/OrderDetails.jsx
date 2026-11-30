@@ -24,6 +24,7 @@ import {
 const statusStyles = {
   "Order Placed": "bg-gray-100 text-gray-600",
   Packing: "bg-amber-50 text-amber-700",
+  "Ready to Dispatch": "bg-orange-50 text-orange-700",
   Shipped: "bg-blue-50 text-blue-700",
   "Out for delivery": "bg-purple-50 text-purple-700",
   Delivered: "bg-green-50 text-green-700",
@@ -40,6 +41,7 @@ const STEPS = [
     icon: <ClipboardList className="w-4 h-4" />,
   },
   { key: "Packing", label: "Packing", icon: <Package className="w-4 h-4" /> },
+  { key: "Ready to Dispatch", label: "Ready to Dispatch", icon: <Package className="w-4 h-4" /> },
   { key: "Shipped", label: "Shipped", icon: <Truck className="w-4 h-4" /> },
   {
     key: "Out for delivery",
@@ -72,6 +74,7 @@ function fmtDate(date) {
 const CANCEL_STEPS = [
   { key: "Order Placed", label: "Order placed" },
   { key: "Packing", label: "Packing" },
+  { key: "Ready to Dispatch", label: "Ready to dispatch" },
   { key: "Shipped", label: "Shipped" },
   { key: "Out for delivery", label: "Out for delivery" },
 ];
@@ -506,6 +509,45 @@ const OrderDetails = () => {
               ))}
             </div>
           </div>
+
+          {order.shipments?.length > 0 && (
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 min-w-0">
+              <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">
+                Store shipments
+              </h2>
+              <div className="space-y-3">
+                {order.shipments.map((shipment) => (
+                  <div key={shipment.sellerId || "charu"} className="rounded-xl bg-gray-50 px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-medium text-gray-900">{shipment.sellerName}</p>
+                      <p className="text-xs text-gray-500">{shipment.status}</p>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {shipment.shippingMode === "own"
+                        ? `Own courier${shipment.courierName ? ` · ${shipment.courierName}` : ""}`
+                        : shipment.carrier === "nimbuspost"
+                          ? "Charu Store · NimbusPost"
+                          : "Charu Store · Shiprocket"}
+                    </p>
+                    {(shipment.awb || shipment.trackingId) && (
+                      <p className="mt-1 text-xs text-gray-600">
+                        Tracking {shipment.awb || shipment.trackingId}
+                        {shipment.trackingUrl && (
+                          <>
+                            {" "}
+                            ·{" "}
+                            <a className="underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                              Open
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Tracking card */}
           <div className="rounded-2xl border border-gray-100 bg-white p-5 sm:p-6 min-w-0">

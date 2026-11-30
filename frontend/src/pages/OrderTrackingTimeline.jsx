@@ -63,6 +63,12 @@ function getDescriptionSegments(key, time, order) {
         d(t),
         s(". Our team is packing your items and completing quality checks."),
       ];
+    case "Ready to Dispatch":
+      return [
+        s("Your order was packed and marked ready to dispatch on "),
+        d(t),
+        s(". The courier pickup is being arranged."),
+      ];
     case "Shipped":
       if (order.fulfillment === "pickup") {
         return [
@@ -141,6 +147,13 @@ function buildSteps(order) {
       label: "Packing",
       location: "Charu Garments Warehouse, Bhimavaram",
       _fallbackTime: addMinutes(createdAt, 20),
+    },
+    {
+      key: "Ready to Dispatch",
+      Icon: Package,
+      label: "Ready to dispatch",
+      location: "Charu Garments Dispatch Center, Bhimavaram",
+      _fallbackTime: addMinutes(createdAt, 60),
     },
     {
       key: "Shipped",

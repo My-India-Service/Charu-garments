@@ -11,6 +11,8 @@ import {
   updateOrderStatus,
   verifyDeliveryOtp,
   processRefund,
+  listTracking,
+  bookCourier,
 } from "../controllers/orderController.js";
 
 import adminAuth from "../middleware/adminAuth.js";
@@ -22,6 +24,8 @@ const orderRouter = express.Router();
 
 // Get all orders (Admin)
 orderRouter.post("/list", adminAuth, allOrders);
+orderRouter.get("/tracking", adminAuth, listTracking);
+orderRouter.post("/book", adminAuth, bookCourier);
 
 // Update order status (Admin / Delivery Partner)
 orderRouter.patch("/:id/status", adminAuth, updateOrderStatus);

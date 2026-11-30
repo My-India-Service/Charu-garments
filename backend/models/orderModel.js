@@ -26,6 +26,7 @@ const orderSchema = new mongoose.Schema({
     enum: [
       "Order Placed",
       "Packing",
+      "Ready to Dispatch",
       "Shipped",
       "Out for delivery",
       "Delivered",
@@ -158,6 +159,56 @@ const orderSchema = new mongoose.Schema({
   affiliateId: { type: String, default: "" },
   affiliateCommission: { type: Number, default: 0 },
   affiliateCredited: { type: Boolean, default: false },
+
+  shipments: {
+    type: [
+      {
+        sellerId: { type: String, default: "" },
+        sellerName: { type: String, default: "" },
+        sellerEmail: { type: String, default: "" },
+        status: {
+          type: String,
+          enum: [
+            "Order Placed",
+            "Packing",
+            "Ready to Dispatch",
+            "Shipped",
+            "Out for delivery",
+            "Delivered",
+            "Cancelled",
+          ],
+          default: "Order Placed",
+        },
+        shippingMode: {
+          type: String,
+          enum: ["charustore", "own"],
+          default: "charustore",
+        },
+        carrier: {
+          type: String,
+          enum: ["shiprocket", "nimbuspost", "own", ""],
+          default: "",
+        },
+        courierName: { type: String, default: "" },
+        trackingId: { type: String, default: "" },
+        trackingUrl: { type: String, default: "" },
+        awb: { type: String, default: "" },
+        shipmentId: { type: String, default: "" },
+        carrierError: { type: String, default: "" },
+        history: {
+          type: [
+            {
+              status: { type: String, required: true },
+              date: { type: Number, required: true },
+              note: { type: String, default: "" },
+            },
+          ],
+          default: [],
+        },
+      },
+    ],
+    default: [],
+  },
 });
 
 const orderModel =

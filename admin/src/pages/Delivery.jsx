@@ -26,6 +26,22 @@ const Delivery = ({ token }) => {
     freeAlways: false,
   });
   const [saving, setSaving] = useState(false);
+  const [carrierForm, setCarrierForm] = useState({
+    carrier: "shiprocket",
+    shiprocketEmail: "",
+    shiprocketPassword: "",
+    shiprocketPickup: "Primary",
+    nimbusEmail: "",
+    nimbusPassword: "",
+    pickupName: "",
+    pickupPhone: "",
+    pickupStreet: "",
+    pickupCity: "",
+    pickupState: "",
+    pickupPincode: "",
+    shiprocketPasswordSet: false,
+    nimbusPasswordSet: false,
+  });
 
   const applySettings = (next) => {
     setSettings(next);
@@ -35,6 +51,23 @@ const Delivery = ({ token }) => {
       fastEnabled: Boolean(next.fastEnabled),
       fastCharge: String(next.fastCharge ?? 0),
     });
+    setCarrierForm((current) => ({
+      ...current,
+      carrier: next.carrier === "nimbuspost" ? "nimbuspost" : "shiprocket",
+      shiprocketEmail: next.shiprocketEmail || "",
+      shiprocketPassword: "",
+      shiprocketPickup: next.shiprocketPickup || "Primary",
+      nimbusEmail: next.nimbusEmail || "",
+      nimbusPassword: "",
+      pickupName: next.pickupName || "",
+      pickupPhone: next.pickupPhone || "",
+      pickupStreet: next.pickupStreet || "",
+      pickupCity: next.pickupCity || "",
+      pickupState: next.pickupState || "",
+      pickupPincode: next.pickupPincode || "",
+      shiprocketPasswordSet: Boolean(next.shiprocketPasswordSet),
+      nimbusPasswordSet: Boolean(next.nimbusPasswordSet),
+    }));
   };
 
   const load = async () => {
@@ -64,6 +97,28 @@ const Delivery = ({ token }) => {
           fastEnabled: form.fastEnabled,
           fastCharge: Number(form.fastCharge),
         },
+        { headers: { token } },
+      );
+      if (response.data.success) {
+        applySettings(response.data.settings);
+        toast.success(response.data.message);
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveCarrier = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const response = await axios.post(
+        backendUrl + "/api/delivery/carrier",
+        carrierForm,
         { headers: { token } },
       );
       if (response.data.success) {
@@ -176,6 +231,165 @@ const Delivery = ({ token }) => {
           charge becomes free once the order reaches the amount below.
         </p>
       </div>
+
+      <form
+        onSubmit={saveCarrier}
+        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 gap-4"
+      >
+        <div className="sm:col-span-2">
+          <h2 className="text-base font-medium text-gray-800">Shipping service</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Stores can use their own courier or this Charu Store service. Customer delivery charges below stay the same.
+          </p>
+        </div>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Charu Store courier</span>
+          <select
+            value={carrierForm.carrier}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, carrier: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          >
+            <option value="shiprocket">Shiprocket</option>
+            <option value="nimbuspost">NimbusPost</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Shiprocket pickup location name</span>
+          <input
+            value={carrierForm.shiprocketPickup}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, shiprocketPickup: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+          <span className="text-xs text-gray-400">Must match a pickup location already saved in Shiprocket.</span>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Shiprocket email</span>
+          <input
+            value={carrierForm.shiprocketEmail}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, shiprocketEmail: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">
+            Shiprocket password {carrierForm.shiprocketPasswordSet ? "(saved)" : ""}
+          </span>
+          <input
+            type="password"
+            value={carrierForm.shiprocketPassword}
+            placeholder={carrierForm.shiprocketPasswordSet ? "Leave blank to keep the saved password" : ""}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, shiprocketPassword: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">NimbusPost email</span>
+          <input
+            value={carrierForm.nimbusEmail}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, nimbusEmail: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">
+            NimbusPost password {carrierForm.nimbusPasswordSet ? "(saved)" : ""}
+          </span>
+          <input
+            type="password"
+            value={carrierForm.nimbusPassword}
+            placeholder={carrierForm.nimbusPasswordSet ? "Leave blank to keep the saved password" : ""}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, nimbusPassword: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+          <span className="text-gray-600">Charu warehouse pickup address</span>
+          <input
+            value={carrierForm.pickupStreet}
+            placeholder="Street"
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, pickupStreet: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Warehouse name</span>
+          <input
+            value={carrierForm.pickupName}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, pickupName: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Warehouse phone</span>
+          <input
+            value={carrierForm.pickupPhone}
+            onChange={(event) =>
+              setCarrierForm((data) => ({
+                ...data,
+                pickupPhone: event.target.value.replace(/\D/g, "").slice(0, 10),
+              }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">City</span>
+          <input
+            value={carrierForm.pickupCity}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, pickupCity: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">State</span>
+          <input
+            value={carrierForm.pickupState}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, pickupState: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">Pincode</span>
+          <input
+            value={carrierForm.pickupPincode}
+            onChange={(event) =>
+              setCarrierForm((data) => ({
+                ...data,
+                pickupPincode: event.target.value.replace(/\D/g, "").slice(0, 6),
+              }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <div className="sm:col-span-2">
+          <button
+            disabled={saving}
+            className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm disabled:opacity-60"
+          >
+            {saving ? "Saving..." : "Save shipping service"}
+          </button>
+        </div>
+      </form>
 
       <form
         onSubmit={saveSettings}

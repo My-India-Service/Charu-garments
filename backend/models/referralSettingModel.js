@@ -7,6 +7,8 @@ const referralSettingSchema = new mongoose.Schema({
   discountValue: { type: Number, default: 50, min: 0 },
   minOrder: { type: Number, default: 0, min: 0 },
   referrerCredit: { type: Number, default: 50, min: 0 },
+  signupReferrerAmount: { type: Number, default: 0, min: 0 },
+  signupFriendAmount: { type: Number, default: 0, min: 0 },
 });
 
 const referralSettingModel =

@@ -99,7 +99,7 @@ const summaryBlock = (order) => {
   `;
 };
 
-const deliver = async ({ order, subject, title, intro, extra = "" }) => {
+const deliver = async ({ order, subject, title, intro, extra = "", bccAdmin = true }) => {
   const customer = await customerOf(order);
   if (!customer.email) return;
   const html = layout({
@@ -111,16 +111,44 @@ const deliver = async ({ order, subject, title, intro, extra = "" }) => {
   const text = `${title}\n\nHi ${customer.name}, ${intro.replace(/<[^>]+>/g, "")}\nOrder #${shortId(order._id)}\n${orderLink(order)}`;
   await sendMail({
     to: customer.email,
-    bcc: process.env.ADMIN_EMAIL,
+    bcc: bccAdmin ? process.env.ADMIN_EMAIL : undefined,
     subject,
     html,
     text,
   });
 };
 
+const sendDirect = async ({ to, subject, title, intro, body, order }) => {
+  const html = layout({ title, intro, body, order });
+  const text = `${title}\n\n${intro.replace(/<[^>]+>/g, "")}\nOrder #${shortId(order?._id)}\n${orderLink(order)}`;
+  await sendMail({ to, subject, html, text });
+};
+
+const plainOrder = (order) =>
+  typeof order?.toObject === "function" ? order.toObject() : order;
+
+const modeLabel = (shipment) =>
+  shipment?.shippingMode === "own"
+    ? `Own courier${shipment.courierName ? ` (${shipment.courierName})` : ""}`
+    : `Charu Store shipping${shipment?.carrier === "nimbuspost" ? " · NimbusPost" : shipment?.carrier === "shiprocket" ? " · Shiprocket" : ""}`;
+
+const shipmentTable = (shipments = []) =>
+  shipments.length
+    ? `<p style="margin:16px 0 8px;"><strong>Store tracking</strong></p>
+       <ul style="margin:0;padding-left:18px;">
+         ${shipments
+           .map(
+             (shipment) =>
+               `<li style="margin:0 0 6px;">${esc(shipment.sellerName || "Store")} · ${esc(shipment.status || "Order Placed")} · ${esc(modeLabel(shipment))}</li>`,
+           )
+           .join("")}
+       </ul>`
+    : "";
+
 export const notifyOrderPlaced = (order) =>
   deliver({
     order,
+    bccAdmin: false,
     subject: `Order confirmed #${shortId(order._id)}`,
     title: "Your order is confirmed",
     intro:
@@ -128,6 +156,59 @@ export const notifyOrderPlaced = (order) =>
         ? "we have received your order and your payment."
         : "we have received your order. Please keep the amount ready for cash on delivery.",
   });
+
+export const notifyOrderParties = async (order) => {
+  const plain = plainOrder(order);
+  const admin = String(process.env.ADMIN_EMAIL || "").trim();
+  const shipments = plain.shipments || [];
+  if (admin) {
+    await sendDirect({
+      to: admin,
+      subject: `New order #${shortId(plain._id)} for Charu Store`,
+      title: "New order for Charu Store",
+      intro:
+        "A customer placed an order. Each store can pack its items and mark them ready to dispatch.",
+      body: `${summaryBlock(plain)}${shipmentTable(shipments)}`,
+      order: plain,
+    });
+  }
+  for (const shipment of shipments) {
+    const email = String(shipment.sellerEmail || "").trim();
+    if (!email || !shipment.sellerId) continue;
+    if (admin && email.toLowerCase() === admin.toLowerCase()) continue;
+    const items = (plain.items || []).filter(
+      (item) => String(item.sellerId || "") === String(shipment.sellerId),
+    );
+    await sendDirect({
+      to: email,
+      subject: `New order for ${shipment.sellerName} #${shortId(plain._id)}`,
+      title: `New order for ${shipment.sellerName}`,
+      intro: `Please pack these items and mark them ready to dispatch. Shipping is set to ${esc(modeLabel(shipment))}.`,
+      body: summaryBlock({ ...plain, items }),
+      order: plain,
+    });
+  }
+};
+
+export const notifyShipmentUpdate = (order, shipment) => {
+  const store = shipment.sellerName || "The store";
+  const tracking = shipment.trackingId || shipment.awb;
+  return deliver({
+    order,
+    subject: `${store}: ${shipment.status} #${shortId(order._id)}`,
+    title: `${store} · ${shipment.status}`,
+    intro: `your items from <strong>${esc(store)}</strong> are now <strong>${esc(shipment.status)}</strong>.`,
+    extra: tracking
+      ? `<p style="margin:14px 0 0;">${esc(shipment.courierName || "Courier")} tracking: ${esc(tracking)}</p>${
+          shipment.trackingUrl
+            ? `<p style="margin:8px 0 0;"><a href="${esc(shipment.trackingUrl)}">Track this shipment</a></p>`
+            : ""
+        }`
+      : shipment.shippingMode === "charustore"
+        ? `<p style="margin:14px 0 0;color:#555;">Charu Store will share the courier tracking number when the pickup is booked.</p>`
+        : "",
+  });
+};
 
 export const notifyPaymentFailed = (order) =>
   deliver({

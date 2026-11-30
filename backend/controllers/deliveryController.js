@@ -6,6 +6,17 @@ const publicSettings = (settings) => ({
   freeAbove: settings.freeAbove,
 });
 
+const presentSettings = (settings) => {
+  const data = settings.toObject ? settings.toObject() : { ...settings };
+  data.shiprocketPasswordSet = Boolean(
+    data.shiprocketPassword || process.env.SHIPROCKET_PASSWORD,
+  );
+  data.nimbusPasswordSet = Boolean(data.nimbusPassword || process.env.NIMBUSPOST_PASSWORD);
+  delete data.shiprocketPassword;
+  delete data.nimbusPassword;
+  return data;
+};
+
 const getPublicDelivery = async (req, res) => {
   try {
     const settings = await getDeliverySettings();
@@ -19,7 +30,7 @@ const getPublicDelivery = async (req, res) => {
 const adminDelivery = async (req, res) => {
   try {
     const settings = await getDeliverySettings();
-    res.json({ success: true, settings });
+    res.json({ success: true, settings: presentSettings(settings) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -48,7 +59,7 @@ const updateDeliverySettings = async (req, res) => {
     settings.fastEnabled = fastEnabled;
     settings.fastCharge = fastCharge;
     await settings.save();
-    res.json({ success: true, message: "Delivery settings saved", settings });
+    res.json({ success: true, message: "Delivery settings saved", settings: presentSettings(settings) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -87,7 +98,7 @@ const addDeliveryRule = async (req, res) => {
 
     settings.rules.push({ scope, value, charge: freeAlways ? 0 : charge, freeAlways });
     await settings.save();
-    res.json({ success: true, message: "Delivery rule added", settings });
+    res.json({ success: true, message: "Delivery rule added", settings: presentSettings(settings) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -101,7 +112,7 @@ const removeDeliveryRule = async (req, res) => {
       (rule) => String(rule._id) !== String(req.body.id),
     );
     await settings.save();
-    res.json({ success: true, message: "Rule removed", settings });
+    res.json({ success: true, message: "Rule removed", settings: presentSettings(settings) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -128,7 +139,7 @@ const addFastRule = async (req, res) => {
 
     settings.fastRules.push({ pincode, charge });
     await settings.save();
-    res.json({ success: true, message: "Fast delivery charge added", settings });
+    res.json({ success: true, message: "Fast delivery charge added", settings: presentSettings(settings) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -142,7 +153,39 @@ const removeFastRule = async (req, res) => {
       (rule) => String(rule._id) !== String(req.body.id),
     );
     await settings.save();
-    res.json({ success: true, message: "Fast delivery charge removed", settings });
+    res.json({ success: true, message: "Fast delivery charge removed", settings: presentSettings(settings) });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const updateCarrier = async (req, res) => {
+  try {
+    const carrier = req.body.carrier === "nimbuspost" ? "nimbuspost" : "shiprocket";
+    const settings = await getDeliverySettings();
+    settings.carrier = carrier;
+    settings.shiprocketEmail = String(req.body.shiprocketEmail || "").trim();
+    settings.nimbusEmail = String(req.body.nimbusEmail || "").trim();
+    settings.shiprocketPickup = String(req.body.shiprocketPickup || "Primary").trim() || "Primary";
+    settings.pickupName = String(req.body.pickupName || "").trim();
+    settings.pickupPhone = String(req.body.pickupPhone || "").replace(/\D/g, "").slice(0, 10);
+    settings.pickupStreet = String(req.body.pickupStreet || "").trim();
+    settings.pickupCity = String(req.body.pickupCity || "").trim();
+    settings.pickupState = String(req.body.pickupState || "").trim();
+    settings.pickupPincode = String(req.body.pickupPincode || "").replace(/\D/g, "").slice(0, 6);
+    if (String(req.body.shiprocketPassword || "").trim()) {
+      settings.shiprocketPassword = String(req.body.shiprocketPassword);
+    }
+    if (String(req.body.nimbusPassword || "").trim()) {
+      settings.nimbusPassword = String(req.body.nimbusPassword);
+    }
+    await settings.save();
+    res.json({
+      success: true,
+      message: "Shipping service saved. Customer delivery charges stay the same.",
+      settings: presentSettings(settings),
+    });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -174,5 +217,6 @@ export {
   removeDeliveryRule,
   addFastRule,
   removeFastRule,
+  updateCarrier,
   quote,
 };

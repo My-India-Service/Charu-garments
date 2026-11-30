@@ -25,6 +25,17 @@ const Seller = () => {
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const [savingShipping, setSavingShipping] = useState(false);
+  const [shipping, setShipping] = useState({
+    shippingMode: "charustore",
+    ownCourierName: "",
+    pickupPhone: "",
+    pickupStreet: "",
+    pickupCity: "",
+    pickupState: "",
+    pickupPincode: "",
+  });
+  const [trackingDraft, setTrackingDraft] = useState({});
 
   const loadShop = async () => {
     const response = await axios.get(backendUrl + "/api/seller/me", { headers: { token } });
@@ -34,6 +45,15 @@ const Seller = () => {
       setShopForm({
         shopName: next.shopName || "",
         shopPhone: next.shopPhone || "",
+      });
+      setShipping({
+        shippingMode: next.shippingMode === "own" ? "own" : "charustore",
+        ownCourierName: next.ownCourierName || "",
+        pickupPhone: next.pickupPhone || "",
+        pickupStreet: next.pickupStreet || "",
+        pickupCity: next.pickupCity || "",
+        pickupState: next.pickupState || "",
+        pickupPincode: next.pickupPincode || "",
       });
     } else toast.error(response.data.message);
   };
@@ -96,6 +116,54 @@ const Seller = () => {
       toast.error(error.response?.data?.message || "Could not update shop");
     } finally {
       setSavingShop(false);
+    }
+  };
+
+  const saveShipping = async (event) => {
+    event.preventDefault();
+    setSavingShipping(true);
+    try {
+      const response = await axios.post(backendUrl + "/api/seller/shipping", shipping, {
+        headers: { token },
+      });
+      if (response.data.success) {
+        toast.success(response.data.message);
+        setShop(response.data.shop);
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not save shipping");
+    } finally {
+      setSavingShipping(false);
+    }
+  };
+
+  const updateShipment = async (order, status) => {
+    const draft = trackingDraft[order._id] || {};
+    setBusyId(order._id + status);
+    try {
+      const response = await axios.post(
+        backendUrl + "/api/seller/order-status",
+        {
+          orderId: order._id,
+          status,
+          courierName: draft.courierName || order.shipment?.courierName || "",
+          trackingId: draft.trackingId || "",
+          trackingUrl: draft.trackingUrl || "",
+        },
+        { headers: { token } },
+      );
+      if (response.data.success) {
+        toast.success(response.data.message);
+        await loadDesk();
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update shipping");
+    } finally {
+      setBusyId("");
     }
   };
 
@@ -214,10 +282,11 @@ const Seller = () => {
     <div className="py-8">
       <Title text1={shop.shopName} text2="SHOP" />
       <p className="mt-2 text-sm text-[#8A8178]">
-        You can only manage your own shop details and products. Orders are packed and shipped by Charu.
+        Pack your own items and mark them ready to dispatch. Use your courier, or Charu Store shipping
+        ({shop.platformCarrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"}). Customer delivery charges stay as they are.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        {["products", "orders", "shop"].map((item) => (
+        {["products", "orders", "shipping", "shop"].map((item) => (
           <button
             key={item}
             type="button"
@@ -272,6 +341,113 @@ const Seller = () => {
             className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60"
           >
             {savingShop ? "Saving..." : "Save shop details"}
+          </button>
+        </form>
+      )}
+
+      {tab === "shipping" && (
+        <form onSubmit={saveShipping} className="mt-6 max-w-lg space-y-4 rounded-2xl bg-white p-5">
+          <p className="text-sm leading-6 text-[#8A8178]">
+            New orders use this choice. Orders already placed keep the shipping method they were placed with.
+          </p>
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="radio"
+              name="shippingMode"
+              checked={shipping.shippingMode !== "own"}
+              onChange={() => setShipping((data) => ({ ...data, shippingMode: "charustore" }))}
+            />
+            <span>
+              <span className="block font-medium">Charu Store shipping</span>
+              <span className="text-[#8A8178]">
+                Charu books {shop.platformCarrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"} when you mark the order ready to dispatch.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="radio"
+              name="shippingMode"
+              checked={shipping.shippingMode === "own"}
+              onChange={() => setShipping((data) => ({ ...data, shippingMode: "own" }))}
+            />
+            <span>
+              <span className="block font-medium">My own courier</span>
+              <span className="text-[#8A8178]">You choose the courier and share the tracking number.</span>
+            </span>
+          </label>
+          {shipping.shippingMode === "own" && (
+            <label className="block text-sm">
+              Courier name
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                value={shipping.ownCourierName}
+                onChange={(e) => setShipping((data) => ({ ...data, ownCourierName: e.target.value }))}
+                required
+              />
+            </label>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm sm:col-span-2">
+              Pickup street
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                value={shipping.pickupStreet}
+                onChange={(e) => setShipping((data) => ({ ...data, pickupStreet: e.target.value }))}
+              />
+            </label>
+            <label className="block text-sm">
+              City
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                value={shipping.pickupCity}
+                onChange={(e) => setShipping((data) => ({ ...data, pickupCity: e.target.value }))}
+              />
+            </label>
+            <label className="block text-sm">
+              State
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                value={shipping.pickupState}
+                onChange={(e) => setShipping((data) => ({ ...data, pickupState: e.target.value }))}
+              />
+            </label>
+            <label className="block text-sm">
+              Pincode
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                inputMode="numeric"
+                maxLength={6}
+                value={shipping.pickupPincode}
+                onChange={(e) =>
+                  setShipping((data) => ({
+                    ...data,
+                    pickupPincode: e.target.value.replace(/\D/g, "").slice(0, 6),
+                  }))
+                }
+              />
+            </label>
+            <label className="block text-sm">
+              Pickup phone
+              <input
+                className="mt-1 w-full rounded-xl border border-[#E6DFD6] px-3 py-2.5"
+                inputMode="numeric"
+                maxLength={10}
+                value={shipping.pickupPhone}
+                onChange={(e) =>
+                  setShipping((data) => ({
+                    ...data,
+                    pickupPhone: e.target.value.replace(/\D/g, "").slice(0, 10),
+                  }))
+                }
+              />
+            </label>
+          </div>
+          <button
+            disabled={savingShipping}
+            className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+          >
+            {savingShipping ? "Saving..." : "Save shipping"}
           </button>
         </form>
       )}
@@ -394,6 +570,82 @@ const Seller = () => {
                     </li>
                   ))}
                 </ul>
+                {order.shipment && (
+                  <div className="mt-4 border-t border-[#E6DFD6] pt-3 text-sm">
+                    <p>
+                      {order.shipment.shippingMode === "own"
+                        ? `Your courier${order.shipment.courierName ? ` · ${order.shipment.courierName}` : ""}`
+                        : `Charu Store shipping · ${
+                            order.shipment.carrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"
+                          }`}
+                    </p>
+                    <p className="mt-1 text-[#7A3030]">{order.shipment.status}</p>
+                    {(order.shipment.awb || order.shipment.trackingId) && (
+                      <p className="mt-1 text-[#8A8178]">
+                        Tracking {order.shipment.awb || order.shipment.trackingId}
+                      </p>
+                    )}
+                    {order.shipment.status === "Order Placed" && (
+                      <button
+                        type="button"
+                        disabled={busyId === order._id + "Packing"}
+                        onClick={() => updateShipment(order, "Packing")}
+                        className="mt-3 rounded-full bg-[#1C1917] px-4 py-2 text-sm text-white disabled:opacity-60"
+                      >
+                        {busyId === order._id + "Packing" ? "Saving..." : "Mark packing"}
+                      </button>
+                    )}
+                    {order.shipment.status === "Packing" && (
+                      <div className="mt-3 space-y-2">
+                        {order.shipment.shippingMode === "own" && (
+                          <>
+                            <input
+                              className="w-full rounded-xl border border-[#E6DFD6] px-3 py-2"
+                              placeholder="Courier name"
+                              value={trackingDraft[order._id]?.courierName ?? order.shipment.courierName ?? ""}
+                              onChange={(e) =>
+                                setTrackingDraft((data) => ({
+                                  ...data,
+                                  [order._id]: { ...data[order._id], courierName: e.target.value },
+                                }))
+                              }
+                            />
+                            <input
+                              className="w-full rounded-xl border border-[#E6DFD6] px-3 py-2"
+                              placeholder="Tracking number"
+                              value={trackingDraft[order._id]?.trackingId || ""}
+                              onChange={(e) =>
+                                setTrackingDraft((data) => ({
+                                  ...data,
+                                  [order._id]: { ...data[order._id], trackingId: e.target.value },
+                                }))
+                              }
+                            />
+                            <input
+                              className="w-full rounded-xl border border-[#E6DFD6] px-3 py-2"
+                              placeholder="Tracking link (optional)"
+                              value={trackingDraft[order._id]?.trackingUrl || ""}
+                              onChange={(e) =>
+                                setTrackingDraft((data) => ({
+                                  ...data,
+                                  [order._id]: { ...data[order._id], trackingUrl: e.target.value },
+                                }))
+                              }
+                            />
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busyId === order._id + "Ready to Dispatch"}
+                          onClick={() => updateShipment(order, "Ready to Dispatch")}
+                          className="rounded-full bg-[#7A3030] px-4 py-2 text-sm text-white disabled:opacity-60"
+                        >
+                          {busyId === order._id + "Ready to Dispatch" ? "Saving..." : "Ready to dispatch"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </article>
             );
           })}

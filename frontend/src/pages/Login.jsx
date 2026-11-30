@@ -17,6 +17,7 @@ const Login = () => {
     () => localStorage.getItem("referralCode") || "",
   );
   const [loading, setLoading] = useState(false);
+  const [signupBonus, setSignupBonus] = useState({ referrer: 0, friend: 0 });
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
@@ -32,7 +33,13 @@ const Login = () => {
         if (response.data.success) {
           setToken(response.data.token);
           localStorage.setItem("token", response.data.token);
-          toast.success("Account created successfully");
+          localStorage.removeItem("referralCode");
+          const friendBonus = Number(response.data.signupBonus?.friend) || 0;
+          toast.success(
+            friendBonus > 0
+              ? `Account created. ₹${friendBonus} added to your wallet`
+              : "Account created successfully",
+          );
           navigate("/");
         } else {
           toast.error(response.data.message);
@@ -64,6 +71,19 @@ const Login = () => {
       navigate("/");
     }
   }, [token]);
+
+  useEffect(() => {
+    axios
+      .get(backendUrl + "/api/referral/settings")
+      .then((response) => {
+        if (!response.data.success) return;
+        setSignupBonus({
+          referrer: Number(response.data.settings.signupReferrerAmount) || 0,
+          friend: Number(response.data.settings.signupFriendAmount) || 0,
+        });
+      })
+      .catch(() => {});
+  }, [backendUrl]);
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-10">
@@ -153,6 +173,11 @@ const Login = () => {
               >
                 Referral code (optional)
               </label>
+              {(signupBonus.friend > 0 || signupBonus.referrer > 0) && (
+                <p className="mt-2 text-xs text-gray-500">
+                  You get ₹{signupBonus.friend} in your wallet. The person who invited you gets ₹{signupBonus.referrer}.
+                </p>
+              )}
             </div>
           )}
 

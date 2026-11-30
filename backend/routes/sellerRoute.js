@@ -12,6 +12,8 @@ import {
   sellerMe,
   sellerOrders,
   sellerProducts,
+  updateShipping,
+  updateShipmentStatus,
   setSellerProductActive,
   setSellerStatus,
   updateShop,
@@ -28,6 +30,8 @@ const images = upload.fields([
 sellerRouter.post("/apply", authUser, applySeller);
 sellerRouter.get("/me", authUser, sellerMe);
 sellerRouter.post("/shop", authUser, approvedSeller, updateShop);
+sellerRouter.post("/shipping", authUser, approvedSeller, updateShipping);
+sellerRouter.post("/order-status", authUser, approvedSeller, updateShipmentStatus);
 sellerRouter.get("/products", authUser, approvedSeller, sellerProducts);
 sellerRouter.get("/orders", authUser, approvedSeller, sellerOrders);
 sellerRouter.post("/product/add", authUser, approvedSeller, images, addProduct);

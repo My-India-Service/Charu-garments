@@ -8,6 +8,7 @@ import {
   quote,
   removeDeliveryRule,
   removeFastRule,
+  updateCarrier,
   updateDeliverySettings,
 } from "../controllers/deliveryController.js";
 
@@ -17,6 +18,7 @@ deliveryRouter.get("/settings", getPublicDelivery);
 deliveryRouter.post("/quote", quote);
 deliveryRouter.get("/admin", adminAuth, adminDelivery);
 deliveryRouter.post("/settings", adminAuth, updateDeliverySettings);
+deliveryRouter.post("/carrier", adminAuth, updateCarrier);
 deliveryRouter.post("/rule", adminAuth, addDeliveryRule);
 deliveryRouter.post("/rule/remove", adminAuth, removeDeliveryRule);
 deliveryRouter.post("/fast-rule", adminAuth, addFastRule);

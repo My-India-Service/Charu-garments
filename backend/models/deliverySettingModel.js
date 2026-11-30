@@ -26,6 +26,22 @@ const deliverySettingSchema = new mongoose.Schema({
   fastCharge: { type: Number, default: 0, min: 0 },
   rules: { type: [deliveryRuleSchema], default: [] },
   fastRules: { type: [fastRuleSchema], default: [] },
+  carrier: {
+    type: String,
+    enum: ["shiprocket", "nimbuspost"],
+    default: "shiprocket",
+  },
+  shiprocketEmail: { type: String, default: "" },
+  shiprocketPassword: { type: String, default: "" },
+  shiprocketPickup: { type: String, default: "Primary" },
+  nimbusEmail: { type: String, default: "" },
+  nimbusPassword: { type: String, default: "" },
+  pickupName: { type: String, default: "" },
+  pickupPhone: { type: String, default: "" },
+  pickupStreet: { type: String, default: "" },
+  pickupCity: { type: String, default: "" },
+  pickupState: { type: String, default: "" },
+  pickupPincode: { type: String, default: "" },
 });
 
 const deliverySettingModel =

@@ -6,7 +6,7 @@ import userModel from "../models/userModel.js";
 import walletTransactionModel from "../models/walletTransactionModel.js";
 import { queueMail } from "../utils/mail.js";
 import { sendResetEmail, sendWelcomeEmail } from "../utils/accountMail.js";
-import { ensureReferralCode } from "../utils/referral.js";
+import { ensureReferralCode, getReferralSettings, rewardSignupReferral } from "../utils/referral.js";
 
 const hashResetToken = (token) =>
   crypto.createHash("sha256").update(token).digest("hex");
@@ -99,21 +99,32 @@ const registerUser = async (req, res) => {
     });
 
     const referralCode = String(req.body.referralCode || "").trim().toUpperCase();
+    let referrer = null;
     if (referralCode) {
-      const referrer = await userModel.findOne({ referralCode });
+      referrer = await userModel.findOne({ referralCode });
       if (!referrer) {
         return res.json({ success: false, message: "Referral code is not valid" });
       }
-      newUser.referredBy = String(referrer._id);
+      const settings = await getReferralSettings();
+      if (settings.enabled) newUser.referredBy = String(referrer._id);
+      else referrer = null;
     }
 
     const user = await newUser.save();
     await ensureReferralCode(user);
+    let signupBonus = { referrer: 0, friend: 0 };
+    if (referrer) {
+      try {
+        signupBonus = await rewardSignupReferral(user, referrer);
+      } catch (bonusError) {
+        console.error("Signup referral reward failed:", bonusError.message);
+      }
+    }
     queueMail(() => sendWelcomeEmail(user));
 
     const token = createToken(user._id);
 
-    res.json({ success: true, token });
+    res.json({ success: true, token, signupBonus });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });

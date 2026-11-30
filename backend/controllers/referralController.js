@@ -42,7 +42,13 @@ const updateReferralSettings = async (req, res) => {
     const discountValue = Number(req.body.discountValue);
     const minOrder = Number(req.body.minOrder);
     const referrerCredit = Number(req.body.referrerCredit);
-    if ([discountValue, minOrder, referrerCredit].some((value) => Number.isNaN(value) || value < 0)) {
+    const signupReferrerAmount = Number(req.body.signupReferrerAmount);
+    const signupFriendAmount = Number(req.body.signupFriendAmount);
+    if (
+      [discountValue, minOrder, referrerCredit, signupReferrerAmount, signupFriendAmount].some(
+        (value) => Number.isNaN(value) || value < 0,
+      )
+    ) {
       return res.json({ success: false, message: "Enter amounts that are 0 or more" });
     }
     if (discountType === "percent" && discountValue > 100) {
@@ -55,6 +61,8 @@ const updateReferralSettings = async (req, res) => {
     settings.discountValue = discountValue;
     settings.minOrder = minOrder;
     settings.referrerCredit = referrerCredit;
+    settings.signupReferrerAmount = signupReferrerAmount;
+    settings.signupFriendAmount = signupFriendAmount;
     await settings.save();
     res.json({
       success: true,

@@ -2,12 +2,33 @@ import userModel from "../models/userModel.js";
 import productModel from "../models/productModel.js";
 import orderModel from "../models/orderModel.js";
 import { clearStoreProductCache } from "./productController.js";
+import { getDeliverySettings } from "../utils/delivery.js";
+import { queueMail } from "../utils/mail.js";
+import { notifyShipmentUpdate } from "../utils/orderMail.js";
+import {
+  activeCarrier,
+  attachShipments,
+  updateSellerShipment,
+} from "../utils/shipping.js";
 
-const shopView = (user) => ({
+const shopView = (user, carrier) => ({
   sellerStatus: user.sellerStatus || "none",
   shopName: user.shopName || "",
   shopPhone: user.shopPhone || "",
+  shippingMode: user.shippingMode === "own" ? "own" : "charustore",
+  ownCourierName: user.ownCourierName || "",
+  pickupPhone: user.pickupPhone || "",
+  pickupStreet: user.pickupStreet || "",
+  pickupCity: user.pickupCity || "",
+  pickupState: user.pickupState || "",
+  pickupPincode: user.pickupPincode || "",
+  platformCarrier: carrier === "nimbuspost" ? "nimbuspost" : "shiprocket",
 });
+
+const shopPayload = async (user) => {
+  const settings = await getDeliverySettings();
+  return shopView(user, activeCarrier(settings));
+};
 
 const applySeller = async (req, res) => {
   try {
@@ -17,10 +38,10 @@ const applySeller = async (req, res) => {
       return res.json({ success: false, message: "This shop is blocked" });
     }
     if (user.sellerStatus === "approved") {
-      return res.json({ success: true, message: "Shop already approved", shop: shopView(user) });
+      return res.json({ success: true, message: "Shop already approved", shop: await shopPayload(user) });
     }
     if (user.sellerStatus === "pending") {
-      return res.json({ success: true, message: "Application already sent", shop: shopView(user) });
+      return res.json({ success: true, message: "Application already sent", shop: await shopPayload(user) });
     }
 
     const shopName = String(req.body.shopName || "").trim();
@@ -36,7 +57,7 @@ const applySeller = async (req, res) => {
     user.shopPhone = shopPhone;
     user.sellerStatus = "pending";
     await user.save();
-    res.json({ success: true, message: "Application sent. Charu will review your shop.", shop: shopView(user) });
+    res.json({ success: true, message: "Application sent. Charu will review your shop.", shop: await shopPayload(user) });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: error.message });
@@ -47,7 +68,7 @@ const sellerMe = async (req, res) => {
   try {
     const user = await userModel.findById(req.userId);
     if (!user) return res.json({ success: false, message: "User not found" });
-    res.json({ success: true, shop: shopView(user) });
+    res.json({ success: true, shop: await shopPayload(user) });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
@@ -78,7 +99,49 @@ const updateShop = async (req, res) => {
     res.json({
       success: true,
       message: "Shop details updated",
-      shop: shopView(user),
+      shop: await shopPayload(user),
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const updateShipping = async (req, res) => {
+  try {
+    const user = req.seller;
+    const mode = req.body.shippingMode === "own" ? "own" : "charustore";
+    const ownCourierName = String(req.body.ownCourierName || "").trim();
+    const pickupPhone = String(req.body.pickupPhone || "").replace(/\D/g, "").slice(0, 10);
+    const pickupStreet = String(req.body.pickupStreet || "").trim();
+    const pickupCity = String(req.body.pickupCity || "").trim();
+    const pickupState = String(req.body.pickupState || "").trim();
+    const pickupPincode = String(req.body.pickupPincode || "").replace(/\D/g, "").slice(0, 6);
+
+    if (mode === "own" && ownCourierName.length < 2) {
+      return res.json({ success: false, message: "Enter your courier name" });
+    }
+    if (mode === "charustore") {
+      if (pickupPhone.length !== 10 || pickupPincode.length !== 6 || !pickupStreet || !pickupCity || !pickupState) {
+        return res.json({
+          success: false,
+          message: "Add the pickup address Charu Store's courier should collect from",
+        });
+      }
+    }
+
+    user.shippingMode = mode;
+    user.ownCourierName = ownCourierName;
+    user.pickupPhone = pickupPhone;
+    user.pickupStreet = pickupStreet;
+    user.pickupCity = pickupCity;
+    user.pickupState = pickupState;
+    user.pickupPincode = pickupPincode;
+    await user.save();
+    res.json({
+      success: true,
+      message: mode === "own" ? "Your store will use its own courier" : "Your store will use Charu Store shipping",
+      shop: await shopPayload(user),
     });
   } catch (error) {
     console.log(error);
@@ -151,6 +214,7 @@ const sellerOrders = async (req, res) => {
   try {
     const sellerId = String(req.userId);
     const orders = await orderModel.find({ "items.sellerId": sellerId }).sort({ date: -1 });
+    await attachShipments(orders);
     res.json({
       success: true,
       orders: orders.map((order) => ({
@@ -160,9 +224,40 @@ const sellerOrders = async (req, res) => {
         fulfillment: order.fulfillment,
         address: order.address,
         items: (order.items || []).filter((item) => String(item.sellerId || "") === sellerId),
+        shipment:
+          (order.shipments || []).find((row) => String(row.sellerId) === sellerId) || null,
       })),
     });
   } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const updateShipmentStatus = async (req, res) => {
+  try {
+    const result = await updateSellerShipment({
+      seller: req.seller,
+      orderId: req.body.orderId,
+      status: req.body.status,
+      courierName: req.body.courierName,
+      trackingId: req.body.trackingId,
+      trackingUrl: req.body.trackingUrl,
+    });
+    if (result.error) return res.json({ success: false, message: result.error });
+    queueMail(() => notifyShipmentUpdate(result.order, result.shipment));
+    const booked = Boolean(result.booking?.booked && result.shipment.awb);
+    const pending = result.booking && !result.booking.booked ? result.booking.error : "";
+    res.json({
+      success: true,
+      message: pending
+        ? `${result.shipment.status}. ${pending}`
+        : booked
+          ? `${result.shipment.status}. AWB ${result.shipment.awb}`
+          : `${result.shipment.sellerName} is now ${result.shipment.status}`,
+      shipment: result.shipment,
+    });
+  } catch (error) {
+    console.log(error);
     res.json({ success: false, message: error.message });
   }
 };
@@ -171,7 +266,7 @@ const adminSellers = async (req, res) => {
   try {
     const sellers = await userModel
       .find({ sellerStatus: { $ne: "none" } })
-      .select("name email shopName shopPhone sellerStatus")
+      .select("name email shopName shopPhone sellerStatus shippingMode ownCourierName")
       .sort({ _id: -1 });
     const products = await productModel
       .find({ sellerId: { $ne: "" }, listingStatus: { $in: ["pending", "rejected", "live"] } })
@@ -242,6 +337,8 @@ export {
   applySeller,
   sellerMe,
   updateShop,
+  updateShipping,
+  updateShipmentStatus,
   sellerProducts,
   sellerOrders,
   removeSellerProduct,

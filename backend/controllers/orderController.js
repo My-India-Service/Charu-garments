@@ -28,11 +28,21 @@ import {
 } from "../utils/referral.js";
 import {
   notifyOrderCancelled,
+  notifyOrderParties,
   notifyOrderPlaced,
   notifyPaymentFailed,
   notifyRefunded,
   notifyStatusChanged,
 } from "../utils/orderMail.js";
+import {
+  applyBooking,
+  attachShipments,
+  bookShipment,
+  bookStoreShipment,
+  publicShipments,
+  syncCharuShipment,
+  trackingRows,
+} from "../utils/shipping.js";
 import { applyOffers } from "../utils/offer.js";
 
 // Global variables
@@ -220,7 +230,11 @@ const placeOrder = async (req, res) => {
 
     await userModel.findByIdAndUpdate(userId, { cartData: {} });
     await rememberReferrer(userId, priced.referrerId);
-    queueMail(() => notifyOrderPlaced(newOrder));
+    queueMail(async () => {
+      await attachShipments([newOrder]);
+      await notifyOrderPlaced(newOrder);
+      await notifyOrderParties(newOrder);
+    });
 
     res.json({
       success: true,
@@ -281,7 +295,11 @@ const placeOrderStripe = async (req, res) => {
     if (payable === 0) {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
       await rememberReferrer(userId, priced.referrerId);
-      queueMail(() => notifyOrderPlaced(newOrder));
+      queueMail(async () => {
+      await attachShipments([newOrder]);
+      await notifyOrderPlaced(newOrder);
+      await notifyOrderParties(newOrder);
+    });
       return res.json({ success: true, paidByWallet: true });
     }
 
@@ -365,7 +383,11 @@ const verifyStripe = async (req, res) => {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
       if (paidOrder) {
         await rememberReferrer(userId, paidOrder.referrerId);
-        queueMail(() => notifyOrderPlaced(paidOrder));
+        queueMail(async () => {
+          await attachShipments([paidOrder]);
+          await notifyOrderPlaced(paidOrder);
+          await notifyOrderParties(paidOrder);
+        });
       }
 
       res.json({ success: true });
@@ -431,7 +453,11 @@ const placeOrderRazorpay = async (req, res) => {
     if (payable === 0) {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
       await rememberReferrer(userId, priced.referrerId);
-      queueMail(() => notifyOrderPlaced(newOrder));
+      queueMail(async () => {
+      await attachShipments([newOrder]);
+      await notifyOrderPlaced(newOrder);
+      await notifyOrderParties(newOrder);
+    });
       return res.json({ success: true, paidByWallet: true });
     }
 
@@ -490,7 +516,11 @@ const verifyRazorpay = async (req, res) => {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
       if (paidOrder) {
         await rememberReferrer(userId, paidOrder.referrerId);
-        queueMail(() => notifyOrderPlaced(paidOrder));
+        queueMail(async () => {
+          await attachShipments([paidOrder]);
+          await notifyOrderPlaced(paidOrder);
+          await notifyOrderParties(paidOrder);
+        });
       }
 
       res.json({ success: true });
@@ -510,6 +540,7 @@ const verifyRazorpay = async (req, res) => {
 const allOrders = async (req, res) => {
   try {
     const orders = await orderModel.find({}).sort({ date: -1 });
+    await attachShipments(orders);
     res.json({ success: true, orders });
   } catch (error) {
     console.error(error);
@@ -541,6 +572,7 @@ const userOrders = async (req, res) => {
 
     // Return fresh data
     orders = await orderModel.find({ userId }).sort({ date: -1 });
+    await attachShipments(orders);
     const requests = await returnRequestModel
       .find({ userId: String(userId) })
       .sort({ date: -1 });
@@ -553,6 +585,7 @@ const userOrders = async (req, res) => {
       success: true,
       orders: orders.map((order) => ({
         ...order.toObject(),
+        shipments: publicShipments(order),
         returnRequest: latestRequest[String(order._id)] || null,
       })),
     });
@@ -587,21 +620,15 @@ const cancelOrder = async (req, res) => {
       await restoreOrderStock(order.items, order._id);
     }
 
-    const cancelled = await orderModel.findByIdAndUpdate(
-      orderId,
-      {
-        status: "Cancelled",
-        cancelledAt,
-        stockAdjusted: false,
-        $push: { statusHistory: { status: "Cancelled", date: cancelledAt } },
-        ...(order.paymentMethod !== "COD" && {
-          refundStatus: "Refund Processing",
-        }),
-      },
-      { new: true },
-    );
-
-    if (cancelled) queueMail(() => notifyOrderCancelled(cancelled));
+    await attachShipments([order]);
+    order.status = "Cancelled";
+    order.cancelledAt = cancelledAt;
+    order.stockAdjusted = false;
+    order.statusHistory.push({ status: "Cancelled", date: cancelledAt });
+    if (order.paymentMethod !== "COD") order.refundStatus = "Refund Processing";
+    syncCharuShipment(order, "Cancelled", "Order cancelled");
+    await order.save();
+    queueMail(() => notifyOrderCancelled(order));
 
     res.json({ success: true, message: "Order cancelled successfully" });
   } catch (error) {
@@ -647,8 +674,18 @@ const updateOrderStatus = async (req, res) => {
       order.stockAdjusted = false;
     }
 
+    await attachShipments([order]);
     order.status = status;
     order.statusHistory.push({ status, date: Date.now() });
+    syncCharuShipment(order, status, "Updated by Charu Store");
+    if (status === "Ready to Dispatch") {
+      const charuShipment = (order.shipments || []).find(
+        (shipment) => !shipment.sellerId && shipment.shippingMode === "charustore" && !shipment.awb,
+      );
+      if (charuShipment) {
+        applyBooking(charuShipment, await bookShipment(order, charuShipment));
+      }
+    }
 
     // Generate OTP only when moving to "Out for delivery"
     if (status === "Out for delivery" && !order.deliveryOtp) {
@@ -714,10 +751,20 @@ const verifyDeliveryOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid OTP" });
     }
 
-    // Mark as Delivered
+    await attachShipments([order]);
     order.status = "Delivered";
     order.otpVerified = true;
     order.statusHistory.push({ status: "Delivered", date: Date.now() });
+    for (const shipment of order.shipments || []) {
+      if (shipment.status === "Delivered") continue;
+      shipment.status = "Delivered";
+      shipment.history = shipment.history || [];
+      shipment.history.push({
+        status: "Delivered",
+        date: Date.now(),
+        note: "Delivery confirmed",
+      });
+    }
 
     await order.save();
     try {
@@ -808,6 +855,40 @@ const processRefund = async (req, res) => {
   }
 };
 
+const listTracking = async (req, res) => {
+  try {
+    const rows = await trackingRows();
+    res.json({ success: true, rows });
+  } catch (error) {
+    console.error(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const bookCourier = async (req, res) => {
+  try {
+    const result = await bookStoreShipment(req.body.orderId, req.body.sellerId || "");
+    if (result.error) return res.json({ success: false, message: result.error });
+    if (!result.booking?.booked) {
+      return res.json({
+        success: false,
+        message: result.booking?.error || "Courier booking is pending",
+        shipment: result.shipment,
+      });
+    }
+    res.json({
+      success: true,
+      message: result.shipment.awb
+        ? `Booked. AWB ${result.shipment.awb}`
+        : "Shipment created. AWB is not assigned yet.",
+      shipment: result.shipment,
+    });
+  } catch (error) {
+    console.error(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 export {
   placeOrder,
   placeOrderStripe,
@@ -820,4 +901,6 @@ export {
   updateOrderStatus,
   verifyDeliveryOtp,
   processRefund,
+  listTracking,
+  bookCourier,
 };

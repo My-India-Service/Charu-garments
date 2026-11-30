@@ -16,6 +16,8 @@ export const publicReferralSettings = (settings) => ({
   discountValue: settings.discountValue,
   minOrder: settings.minOrder,
   referrerCredit: settings.referrerCredit,
+  signupReferrerAmount: settings.signupReferrerAmount || 0,
+  signupFriendAmount: settings.signupFriendAmount || 0,
 });
 
 export const ensureReferralCode = async (user) => {
@@ -93,6 +95,33 @@ export const resolveReferralCode = async (userId, rawCode) => {
   if (!buyer?.referredBy) return { code: "", typed: false };
   const referrer = await userModel.findById(buyer.referredBy).select("referralCode");
   return { code: referrer?.referralCode || "", typed: false };
+};
+
+export const rewardSignupReferral = async (user, referrer) => {
+  const settings = await getReferralSettings();
+  if (!settings.enabled || !user || !referrer) return { referrer: 0, friend: 0 };
+  if (String(user._id) === String(referrer._id)) return { referrer: 0, friend: 0 };
+
+  const referrerAmount = roundMoney(settings.signupReferrerAmount || 0);
+  const friendAmount = roundMoney(settings.signupFriendAmount || 0);
+
+  if (referrerAmount > 0) {
+    await creditWallet({
+      userId: referrer._id,
+      amount: referrerAmount,
+      source: "referral",
+      note: `Signup reward for inviting ${user.name || "a friend"}`,
+    });
+  }
+  if (friendAmount > 0) {
+    await creditWallet({
+      userId: user._id,
+      amount: friendAmount,
+      source: "referral",
+      note: "Welcome reward for joining with a referral code",
+    });
+  }
+  return { referrer: referrerAmount, friend: friendAmount };
 };
 
 export const rememberReferrer = async (userId, referrerId) => {
