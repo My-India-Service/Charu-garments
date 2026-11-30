@@ -76,6 +76,10 @@ app.use("/api/ai", aiRouter);
 app.get("/robots.txt", robots);
 app.get("/sitemap.xml", sitemap);
 
+// Keep /admin/ trailing slash so relative asset paths (./assets/...) resolve under /admin.
+app.get("/admin", (req, res) => {
+  res.redirect(301, "/admin/");
+});
 app.use(
   "/admin",
   express.static(adminDist, { index: false, redirect: false }),
