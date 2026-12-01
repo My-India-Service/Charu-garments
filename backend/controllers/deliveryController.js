@@ -1,5 +1,6 @@
 import { getDeliverySettings, quoteDelivery } from "../utils/delivery.js";
 import { orderSubtotal } from "../utils/coupon.js";
+import { testIthink } from "../utils/shipping.js";
 
 const publicSettings = (settings) => ({
   defaultCharge: settings.defaultCharge,
@@ -12,8 +13,12 @@ const presentSettings = (settings) => {
     data.shiprocketPassword || process.env.SHIPROCKET_PASSWORD,
   );
   data.nimbusPasswordSet = Boolean(data.nimbusPassword || process.env.NIMBUSPOST_PASSWORD);
+  data.ithinkTokenSet = Boolean(data.ithinkAccessToken || process.env.ITHINK_ACCESS_TOKEN);
+  data.ithinkSecretSet = Boolean(data.ithinkSecret || process.env.ITHINK_SECRET_KEY);
   delete data.shiprocketPassword;
   delete data.nimbusPassword;
+  delete data.ithinkAccessToken;
+  delete data.ithinkSecret;
   return data;
 };
 
@@ -162,7 +167,12 @@ const removeFastRule = async (req, res) => {
 
 const updateCarrier = async (req, res) => {
   try {
-    const carrier = req.body.carrier === "nimbuspost" ? "nimbuspost" : "shiprocket";
+    const carrier =
+      req.body.carrier === "nimbuspost"
+        ? "nimbuspost"
+        : req.body.carrier === "ithink"
+          ? "ithink"
+          : "shiprocket";
     const settings = await getDeliverySettings();
     settings.carrier = carrier;
     settings.shiprocketEmail = String(req.body.shiprocketEmail || "").trim();
@@ -174,11 +184,18 @@ const updateCarrier = async (req, res) => {
     settings.pickupCity = String(req.body.pickupCity || "").trim();
     settings.pickupState = String(req.body.pickupState || "").trim();
     settings.pickupPincode = String(req.body.pickupPincode || "").replace(/\D/g, "").slice(0, 6);
+    settings.ithinkWarehouseId = String(req.body.ithinkWarehouseId || "").trim();
     if (String(req.body.shiprocketPassword || "").trim()) {
       settings.shiprocketPassword = String(req.body.shiprocketPassword);
     }
     if (String(req.body.nimbusPassword || "").trim()) {
       settings.nimbusPassword = String(req.body.nimbusPassword);
+    }
+    if (String(req.body.ithinkAccessToken || "").trim()) {
+      settings.ithinkAccessToken = String(req.body.ithinkAccessToken).trim();
+    }
+    if (String(req.body.ithinkSecret || "").trim()) {
+      settings.ithinkSecret = String(req.body.ithinkSecret).trim();
     }
     await settings.save();
     res.json({
@@ -188,6 +205,26 @@ const updateCarrier = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+const testCarrier = async (req, res) => {
+  try {
+    const result = await testIthink({
+      accessToken: req.body.ithinkAccessToken,
+      secretKey: req.body.ithinkSecret,
+    });
+    const count = result.warehouses.length;
+    res.json({
+      success: true,
+      message: count
+        ? `iThink connected. ${count} warehouse${count === 1 ? "" : "s"} found. No shipment was created.`
+        : "iThink connected, but no warehouse is saved in the iThink account yet.",
+      warehouses: result.warehouses,
+    });
+  } catch (error) {
+    console.log(error.message);
     res.json({ success: false, message: error.message });
   }
 };
@@ -218,5 +255,6 @@ export {
   addFastRule,
   removeFastRule,
   updateCarrier,
+  testCarrier,
   quote,
 };

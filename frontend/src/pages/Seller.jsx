@@ -6,6 +6,9 @@ import Title from "../components/Title";
 import SellerProductForm from "./SellerProductForm";
 import { ShopContext } from "../context/ShopContext";
 
+const carrierLabel = (carrier) =>
+  carrier === "nimbuspost" ? "NimbusPost" : carrier === "ithink" ? "iThink Logistics" : "Shiprocket";
+
 const statusLabel = {
   pending: "Waiting for approval",
   live: "Live",
@@ -283,7 +286,7 @@ const Seller = () => {
       <Title text1={shop.shopName} text2="SHOP" />
       <p className="mt-2 text-sm text-[#8A8178]">
         Pack your own items and mark them ready to dispatch. Use your courier, or Charu Store shipping
-        ({shop.platformCarrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"}). Customer delivery charges stay as they are.
+        ({carrierLabel(shop.platformCarrier)}). Customer delivery charges stay as they are.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         {["products", "orders", "shipping", "shop"].map((item) => (
@@ -360,7 +363,7 @@ const Seller = () => {
             <span>
               <span className="block font-medium">Charu Store shipping</span>
               <span className="text-[#8A8178]">
-                Charu books {shop.platformCarrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"} when you mark the order ready to dispatch.
+                Charu books {carrierLabel(shop.platformCarrier)} when you mark the order ready to dispatch.
               </span>
             </span>
           </label>
@@ -575,9 +578,7 @@ const Seller = () => {
                     <p>
                       {order.shipment.shippingMode === "own"
                         ? `Your courier${order.shipment.courierName ? ` · ${order.shipment.courierName}` : ""}`
-                        : `Charu Store shipping · ${
-                            order.shipment.carrier === "nimbuspost" ? "NimbusPost" : "Shiprocket"
-                          }`}
+                        : `Charu Store shipping · ${carrierLabel(order.shipment.carrier)}`}
                     </p>
                     <p className="mt-1 text-[#7A3030]">{order.shipment.status}</p>
                     {(order.shipment.awb || order.shipment.trackingId) && (

@@ -130,7 +130,15 @@ const plainOrder = (order) =>
 const modeLabel = (shipment) =>
   shipment?.shippingMode === "own"
     ? `Own courier${shipment.courierName ? ` (${shipment.courierName})` : ""}`
-    : `Charu Store shipping${shipment?.carrier === "nimbuspost" ? " · NimbusPost" : shipment?.carrier === "shiprocket" ? " · Shiprocket" : ""}`;
+    : `Charu Store shipping${
+        shipment?.carrier === "nimbuspost"
+          ? " · NimbusPost"
+          : shipment?.carrier === "ithink"
+            ? " · iThink Logistics"
+            : shipment?.carrier === "shiprocket"
+              ? " · Shiprocket"
+              : ""
+      }`;
 
 const shipmentTable = (shipments = []) =>
   shipments.length

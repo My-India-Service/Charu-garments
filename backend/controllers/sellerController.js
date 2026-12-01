@@ -22,7 +22,7 @@ const shopView = (user, carrier) => ({
   pickupCity: user.pickupCity || "",
   pickupState: user.pickupState || "",
   pickupPincode: user.pickupPincode || "",
-  platformCarrier: carrier === "nimbuspost" ? "nimbuspost" : "shiprocket",
+  platformCarrier: ["nimbuspost", "ithink", "shiprocket"].includes(carrier) ? carrier : "shiprocket",
 });
 
 const shopPayload = async (user) => {

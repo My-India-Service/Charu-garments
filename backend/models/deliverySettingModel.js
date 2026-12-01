@@ -28,7 +28,7 @@ const deliverySettingSchema = new mongoose.Schema({
   fastRules: { type: [fastRuleSchema], default: [] },
   carrier: {
     type: String,
-    enum: ["shiprocket", "nimbuspost"],
+    enum: ["shiprocket", "nimbuspost", "ithink"],
     default: "shiprocket",
   },
   shiprocketEmail: { type: String, default: "" },
@@ -36,6 +36,9 @@ const deliverySettingSchema = new mongoose.Schema({
   shiprocketPickup: { type: String, default: "Primary" },
   nimbusEmail: { type: String, default: "" },
   nimbusPassword: { type: String, default: "" },
+  ithinkAccessToken: { type: String, default: "" },
+  ithinkSecret: { type: String, default: "" },
+  ithinkWarehouseId: { type: String, default: "" },
   pickupName: { type: String, default: "" },
   pickupPhone: { type: String, default: "" },
   pickupStreet: { type: String, default: "" },

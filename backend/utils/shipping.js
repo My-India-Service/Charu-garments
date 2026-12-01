@@ -26,17 +26,27 @@ const tokenCache = new Map();
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
-const carrierName = (carrier) =>
-  carrier === "nimbuspost" ? "NimbusPost" : carrier === "shiprocket" ? "Shiprocket" : "";
+const carrierName = (carrier) => {
+  if (carrier === "nimbuspost") return "NimbusPost";
+  if (carrier === "ithink") return "iThink Logistics";
+  if (carrier === "shiprocket") return "Shiprocket";
+  return "";
+};
 
-export const activeCarrier = (settings) =>
-  settings?.carrier === "nimbuspost" ? "nimbuspost" : "shiprocket";
+export const activeCarrier = (settings) => {
+  if (settings?.carrier === "nimbuspost") return "nimbuspost";
+  if (settings?.carrier === "ithink") return "ithink";
+  return "shiprocket";
+};
 
 const credentials = (settings) => ({
   shiprocketEmail: String(settings?.shiprocketEmail || process.env.SHIPROCKET_EMAIL || "").trim(),
   shiprocketPassword: String(settings?.shiprocketPassword || process.env.SHIPROCKET_PASSWORD || ""),
   nimbusEmail: String(settings?.nimbusEmail || process.env.NIMBUSPOST_EMAIL || "").trim(),
   nimbusPassword: String(settings?.nimbusPassword || process.env.NIMBUSPOST_PASSWORD || ""),
+  ithinkAccessToken: String(settings?.ithinkAccessToken || process.env.ITHINK_ACCESS_TOKEN || "").trim(),
+  ithinkSecret: String(settings?.ithinkSecret || process.env.ITHINK_SECRET_KEY || "").trim(),
+  ithinkWarehouseId: String(settings?.ithinkWarehouseId || process.env.ITHINK_WAREHOUSE_ID || "").trim(),
 });
 
 const sellerMap = (sellers) => {
@@ -358,6 +368,120 @@ const bookNimbus = async ({ order, shipment, settings, pickup, drop, amount, ite
   };
 };
 
+const ithinkMessage = (body) => {
+  const raw = body?.html_message || body?.message || body?.remark || body?.error || "";
+  const text = String(raw).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return text.slice(0, 180) || "iThink Logistics rejected the request";
+};
+
+const ithinkPost = async (path, data) => {
+  const response = await fetch(`https://my.ithinklogistics.com/api_v3/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data }),
+  });
+  const body = await readBody(response);
+  const status = String(body.status || "").toLowerCase();
+  if (status === "error" || Number(body.status_code) >= 400) {
+    throw new Error(ithinkMessage(body));
+  }
+  return body;
+};
+
+const ithinkDate = (date) => {
+  const value = new Date(date || Date.now());
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${pad(value.getDate())}-${pad(value.getMonth() + 1)}-${value.getFullYear()}`;
+};
+
+export const testIthink = async ({ accessToken, secretKey } = {}) => {
+  const settings = await getDeliverySettings();
+  const creds = credentials(settings);
+  const token = String(accessToken || creds.ithinkAccessToken || "").trim();
+  const secret = String(secretKey || creds.ithinkSecret || "").trim();
+  if (!token || !secret) {
+    throw new Error("Add the iThink access token and secret key, then save or test again");
+  }
+  const body = await ithinkPost("warehouse/get.json", {
+    access_token: token,
+    secret_key: secret,
+  });
+  const list = Array.isArray(body.data) ? body.data : [];
+  return {
+    warehouses: list.map((row) => ({
+      id: String(row.id || ""),
+      name: row.company_name || "Warehouse",
+      city: row.city_name || "",
+      status: row.status || "",
+    })),
+  };
+};
+
+const bookIthink = async ({ order, shipment, settings, drop, amount, items }) => {
+  const creds = credentials(settings);
+  if (!creds.ithinkAccessToken || !creds.ithinkSecret) {
+    throw new Error("Add the iThink access token and secret key in Delivery settings");
+  }
+  if (!creds.ithinkWarehouseId) {
+    throw new Error("Add the iThink warehouse id. Use Test connection to see it.");
+  }
+  const fullName = `${drop.firstName} ${drop.lastName}`.trim();
+  const created = await ithinkPost("order/add.json", {
+    shipments: [
+      {
+        order: `${String(order._id).slice(-8)}-${digits(shipment.sellerId).slice(-4) || "charu"}`,
+        order_date: ithinkDate(order.date),
+        total_amount: String(amount),
+        name: fullName,
+        add: drop.street,
+        pin: drop.pincode,
+        city: drop.city,
+        state: drop.state,
+        country: drop.country || "India",
+        phone: drop.phone,
+        email: drop.email,
+        is_billing_same_as_shipping: "yes",
+        billing_name: fullName,
+        billing_add: drop.street,
+        billing_pin: drop.pincode,
+        billing_city: drop.city,
+        billing_state: drop.state,
+        billing_country: drop.country || "India",
+        billing_phone: drop.phone,
+        billing_email: drop.email,
+        products: items.map((item, index) => ({
+          product_name: item.name || "Item",
+          product_sku: String(item._id || item.productId || index + 1),
+          product_quantity: String(Number(item.quantity) || 1),
+          product_price: String(lineValue(item) / (Number(item.quantity) || 1)),
+        })),
+        shipment_length: "10",
+        shipment_width: "10",
+        shipment_height: "10",
+        weight: "0.5",
+        payment_mode: order.paymentMethod === "COD" && !order.payment ? "COD" : "Prepaid",
+        cod_amount: order.paymentMethod === "COD" && !order.payment ? String(amount) : "0",
+      },
+    ],
+    pickup_address_id: creds.ithinkWarehouseId,
+    return_address_id: creds.ithinkWarehouseId,
+    access_token: creds.ithinkAccessToken,
+    secret_key: creds.ithinkSecret,
+  });
+  const row = Array.isArray(created.data) ? created.data[0] || {} : created.data || {};
+  if (String(row.status || "").toLowerCase() === "error") {
+    throw new Error(ithinkMessage(row));
+  }
+  const awb = String(row.waybill || row.awb_number || "");
+  return {
+    carrier: "ithink",
+    shipmentId: String(row.refnum || row.order_id || ""),
+    awb,
+    courierName: row.logistic_name || row.logistics || "iThink Logistics",
+    trackingUrl: awb ? `https://www.ithinklogistics.com/track-order?awb=${awb}` : "",
+  };
+};
+
 export const bookShipment = async (order, shipment) => {
   if (shipment.shippingMode !== "charustore") {
     return { booked: false, reason: "This store ships with its own courier" };
@@ -378,7 +502,9 @@ export const bookShipment = async (order, shipment) => {
     const booked =
       carrier === "nimbuspost"
         ? await bookNimbus({ order, shipment, settings, pickup, drop, amount, items })
-        : await bookShiprocket({ order, shipment, settings, pickup, drop, amount, items });
+        : carrier === "ithink"
+          ? await bookIthink({ order, shipment, settings, drop, amount, items })
+          : await bookShiprocket({ order, shipment, settings, pickup, drop, amount, items });
     return { booked: true, ...booked };
   } catch (error) {
     tokenCache.clear();

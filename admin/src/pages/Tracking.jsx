@@ -3,11 +3,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { backendUrl } from "../App";
 
+const carrierLabel = (carrier) =>
+  carrier === "nimbuspost" ? "NimbusPost" : carrier === "ithink" ? "iThink Logistics" : "Shiprocket";
+
 const modeLabel = (shipment) => {
   if (shipment?.shippingMode === "own") {
     return `Own courier${shipment.courierName ? ` · ${shipment.courierName}` : ""}`;
   }
-  return shipment?.carrier === "nimbuspost" ? "Charu Store · NimbusPost" : "Charu Store · Shiprocket";
+  return `Charu Store · ${carrierLabel(shipment?.carrier)}`;
 };
 
 const Tracking = ({ token }) => {

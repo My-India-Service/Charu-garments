@@ -186,7 +186,7 @@ const orderSchema = new mongoose.Schema({
         },
         carrier: {
           type: String,
-          enum: ["shiprocket", "nimbuspost", "own", ""],
+          enum: ["shiprocket", "nimbuspost", "ithink", "own", ""],
           default: "",
         },
         courierName: { type: String, default: "" },

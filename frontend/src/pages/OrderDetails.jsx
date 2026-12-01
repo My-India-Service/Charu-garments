@@ -527,7 +527,9 @@ const OrderDetails = () => {
                         ? `Own courier${shipment.courierName ? ` · ${shipment.courierName}` : ""}`
                         : shipment.carrier === "nimbuspost"
                           ? "Charu Store · NimbusPost"
-                          : "Charu Store · Shiprocket"}
+                          : shipment.carrier === "ithink"
+                            ? "Charu Store · iThink Logistics"
+                            : "Charu Store · Shiprocket"}
                     </p>
                     {(shipment.awb || shipment.trackingId) && (
                       <p className="mt-1 text-xs text-gray-600">

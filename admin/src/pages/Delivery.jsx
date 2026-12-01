@@ -41,7 +41,14 @@ const Delivery = ({ token }) => {
     pickupPincode: "",
     shiprocketPasswordSet: false,
     nimbusPasswordSet: false,
+    ithinkAccessToken: "",
+    ithinkSecret: "",
+    ithinkWarehouseId: "",
+    ithinkTokenSet: false,
+    ithinkSecretSet: false,
   });
+  const [ithinkWarehouses, setIthinkWarehouses] = useState([]);
+  const [testing, setTesting] = useState(false);
 
   const applySettings = (next) => {
     setSettings(next);
@@ -53,7 +60,8 @@ const Delivery = ({ token }) => {
     });
     setCarrierForm((current) => ({
       ...current,
-      carrier: next.carrier === "nimbuspost" ? "nimbuspost" : "shiprocket",
+      carrier:
+        next.carrier === "nimbuspost" ? "nimbuspost" : next.carrier === "ithink" ? "ithink" : "shiprocket",
       shiprocketEmail: next.shiprocketEmail || "",
       shiprocketPassword: "",
       shiprocketPickup: next.shiprocketPickup || "Primary",
@@ -67,6 +75,11 @@ const Delivery = ({ token }) => {
       pickupPincode: next.pickupPincode || "",
       shiprocketPasswordSet: Boolean(next.shiprocketPasswordSet),
       nimbusPasswordSet: Boolean(next.nimbusPasswordSet),
+      ithinkAccessToken: "",
+      ithinkSecret: "",
+      ithinkWarehouseId: next.ithinkWarehouseId || "",
+      ithinkTokenSet: Boolean(next.ithinkTokenSet),
+      ithinkSecretSet: Boolean(next.ithinkSecretSet),
     }));
   };
 
@@ -131,6 +144,34 @@ const Delivery = ({ token }) => {
       toast.error(error.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const testIthinkConnection = async () => {
+    setTesting(true);
+    try {
+      const response = await axios.post(
+        backendUrl + "/api/delivery/carrier/test",
+        {
+          ithinkAccessToken: carrierForm.ithinkAccessToken,
+          ithinkSecret: carrierForm.ithinkSecret,
+        },
+        { headers: { token } },
+      );
+      if (response.data.success) {
+        const warehouses = response.data.warehouses || [];
+        setIthinkWarehouses(warehouses);
+        if (!carrierForm.ithinkWarehouseId && warehouses[0]?.id) {
+          setCarrierForm((data) => ({ ...data, ithinkWarehouseId: warehouses[0].id }));
+        }
+        toast.success(response.data.message);
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -253,6 +294,7 @@ const Delivery = ({ token }) => {
           >
             <option value="shiprocket">Shiprocket</option>
             <option value="nimbuspost">NimbusPost</option>
+            <option value="ithink">iThink Logistics</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -313,6 +355,64 @@ const Delivery = ({ token }) => {
             }
             className="border border-gray-200 rounded-lg px-3 py-2"
           />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">
+            iThink access token {carrierForm.ithinkTokenSet ? "(saved)" : ""}
+          </span>
+          <input
+            value={carrierForm.ithinkAccessToken}
+            placeholder={carrierForm.ithinkTokenSet ? "Leave blank to keep the saved token" : ""}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, ithinkAccessToken: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-gray-600">
+            iThink secret key {carrierForm.ithinkSecretSet ? "(saved)" : ""}
+          </span>
+          <input
+            type="password"
+            value={carrierForm.ithinkSecret}
+            placeholder={carrierForm.ithinkSecretSet ? "Leave blank to keep the saved secret" : ""}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, ithinkSecret: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+          <span className="text-gray-600">iThink warehouse id</span>
+          <input
+            value={carrierForm.ithinkWarehouseId}
+            onChange={(event) =>
+              setCarrierForm((data) => ({ ...data, ithinkWarehouseId: event.target.value }))
+            }
+            className="border border-gray-200 rounded-lg px-3 py-2"
+          />
+          <span className="text-xs text-gray-400">
+            Save the token and secret, then use Test connection. It lists warehouses and does not create a shipment.
+          </span>
+          <button
+            type="button"
+            disabled={testing}
+            onClick={testIthinkConnection}
+            className="mt-1 w-fit rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 disabled:opacity-60"
+          >
+            {testing ? "Testing..." : "Test iThink connection"}
+          </button>
+          {ithinkWarehouses.length > 0 && (
+            <ul className="mt-2 text-xs text-gray-600 space-y-1">
+              {ithinkWarehouses.map((warehouse) => (
+                <li key={warehouse.id}>
+                  {warehouse.id} · {warehouse.name}
+                  {warehouse.city ? ` · ${warehouse.city}` : ""} · {warehouse.status}
+                </li>
+              ))}
+            </ul>
+          )}
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
           <span className="text-gray-600">Charu warehouse pickup address</span>
