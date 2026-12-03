@@ -2,13 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/admin/favicon.jpg" />
+    <script>
+      (function () {
+        var path = location.pathname;
+        var underAdmin = path === "/admin" || path.indexOf("/admin/") === 0;
+        document.write(
+          '<base href="' + (underAdmin ? "/admin/" : "/") + '">',
+        );
+      })();
+    </script>
+    <link rel="icon" type="image/jpeg" href="./favicon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Charu Garments Admin</title>
-    <script type="module" crossorigin src="/admin/assets/index-CFhonksC.js"></script>
-    <link rel="stylesheet" crossorigin href="/admin/assets/index-DOxqeUi-.css">
+    <script type="module" crossorigin src="./assets/index-CAdS_BSe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CcB-PPg2.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>

@@ -21,6 +21,7 @@ import Settings from "./pages/Settings";
 import Feedback from "./pages/Feedback";
 import Sellers from "./pages/Sellers";
 import Crm from "./pages/Crm";
+import Leads from "./pages/Leads";
 
 export const backendUrl =
   import.meta.env.VITE_BACKEND_URL || "https://charustore.in";
@@ -73,6 +74,7 @@ const App = () => {
                   <Route path="/inventory" element={<Inventory token={token} />} />
                   <Route path="/orders" element={<Orders token={token} />} />
                   <Route path="/crm" element={<Crm token={token} />} />
+                  <Route path="/leads" element={<Leads token={token} />} />
                   <Route path="/returns" element={<Returns token={token} />} />
                   <Route path="/offers" element={<Offers token={token} />} />
                   <Route path="/delivery" element={<Delivery token={token} />} />

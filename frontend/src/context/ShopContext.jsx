@@ -1,10 +1,64 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import axios from "axios";
 import { cartOfferPricing } from "../utils/offer";
 import { findStock, variantKey, parseVariant } from "../utils/variant";
 
 export const ShopContext = createContext();
+
+const GUEST_CART_KEY = "charuGuestCart";
+const VISITOR_KEY = "charuVisitorId";
+const LEAD_KEY = "charuLeadContact";
+
+const readJson = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const visitorId = () => {
+  let id = localStorage.getItem(VISITOR_KEY);
+  if (!/^[a-zA-Z0-9-]{8,80}$/.test(id || "")) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : `v-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    localStorage.setItem(VISITOR_KEY, id);
+  }
+  return id;
+};
+
+const phoneDigits = (value) => {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? digits : "";
+};
+
+const countCart = (cart) => {
+  let total = 0;
+  Object.values(cart || {}).forEach((sizes) => {
+    Object.values(sizes || {}).forEach((qty) => {
+      if (Number(qty) > 0) total += Number(qty);
+    });
+  });
+  return total;
+};
+
+const mergeCarts = (base, extra) => {
+  const next = structuredClone(base || {});
+  Object.entries(extra || {}).forEach(([itemId, sizes]) => {
+    next[itemId] = next[itemId] || {};
+    Object.entries(sizes || {}).forEach(([size, qty]) => {
+      if (Number(qty) > 0) {
+        next[itemId][size] = (Number(next[itemId][size]) || 0) + Number(qty);
+      }
+    });
+  });
+  return next;
+};
 
 const ShopContextProvider = (props) => {
   const currency = "₹";
@@ -14,8 +68,17 @@ const ShopContextProvider = (props) => {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [showSearch, setShowSearch] = useState(false);
-  const [cartItems, setCartItems] = useState({});
+  const [cartItems, setCartItems] = useState(() =>
+    localStorage.getItem("token") ? {} : readJson(GUEST_CART_KEY, {}),
+  );
   const [token, setToken] = useState("");
+  const [leadContact, setLeadContact] = useState(() =>
+    readJson(LEAD_KEY, { name: "", phone: "" }),
+  );
+  const [askLead, setAskLead] = useState(false);
+  const cartRef = useRef(cartItems);
+  const contactRef = useRef(leadContact);
+  const tokenRef = useRef("");
   const [deliverySettings, setDeliverySettings] = useState({
     defaultCharge: 10,
     freeAbove: 0,
@@ -44,11 +107,6 @@ const ShopContextProvider = (props) => {
   const freeAbove = Number(deliverySettings.freeAbove || 0);
 
   const addToCart = async (itemId, size, color = "") => {
-    if (!token && !localStorage.getItem("token")) {
-      toast.error("Please login to add items to cart");
-      return false;
-    }
-
     if (!size) {
       toast.error("Select Product Size");
       return false;
@@ -83,6 +141,7 @@ const ShopContextProvider = (props) => {
     }
 
     setCartItems(cartData);
+    if (!token && !phoneDigits(leadContact.phone)) setAskLead(true);
 
     if (token) {
       try {
@@ -186,13 +245,36 @@ const ShopContextProvider = (props) => {
         {},
         { headers: { token: userToken } },
       );
-      if (response.data.success) {
-        setCartItems(response.data.cartData);
+      if (!response.data.success) return;
+      const guest = readJson(GUEST_CART_KEY, {});
+      const merged = mergeCarts(response.data.cartData || {}, guest);
+      setCartItems(merged);
+      if (countCart(guest) > 0) {
+        localStorage.removeItem(GUEST_CART_KEY);
+        await axios.post(
+          backendUrl + "/api/cart/replace",
+          { cartData: merged },
+          { headers: { token: userToken } },
+        );
       }
     } catch (error) {
       console.log(error);
       toast.error(error.message);
     }
+  };
+
+  const saveLeadContact = (name, phone) => {
+    const normalized = phoneDigits(phone);
+    if (!normalized) {
+      toast.error("Enter a valid 10-digit WhatsApp number");
+      return false;
+    }
+    const next = { name: String(name || "").trim().slice(0, 80), phone: normalized };
+    localStorage.setItem(LEAD_KEY, JSON.stringify(next));
+    setLeadContact(next);
+    setAskLead(false);
+    toast.success("WhatsApp number saved");
+    return true;
   };
 
   useEffect(() => {
@@ -230,18 +312,64 @@ const ShopContextProvider = (props) => {
 
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
-    if (!token && savedToken) {
-      setToken(savedToken);
-      getUserCart(savedToken);
-    }
+    if (!token && savedToken) setToken(savedToken);
   }, []);
 
-  // Sync cart to backend whenever token becomes available (e.g. after login)
   useEffect(() => {
-    if (token) {
-      getUserCart(token);
-    }
+    if (token) getUserCart(token);
   }, [token]);
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) return;
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cartItems));
+  }, [cartItems, token]);
+
+  useEffect(() => {
+    cartRef.current = cartItems;
+    contactRef.current = leadContact;
+    tokenRef.current = token;
+  }, [cartItems, leadContact, token]);
+
+  useEffect(() => {
+    const postLead = (keepalive) => {
+      const cartData = cartRef.current || {};
+      const contact = contactRef.current || {};
+      const phone = phoneDigits(contact.phone);
+      if (!countCart(cartData) && !phone) return;
+      const payload = {
+        visitorId: visitorId(),
+        name: contact.name || "",
+        phone,
+        cartData,
+      };
+      const headers = { "Content-Type": "application/json" };
+      if (tokenRef.current) headers.token = tokenRef.current;
+      const url = backendUrl + "/api/lead/sync";
+      if (keepalive) {
+        fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(() => {});
+        return;
+      }
+      axios.post(url, payload, { headers }).catch(() => {});
+    };
+
+    const timer = setTimeout(() => postLead(false), 800);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") postLead(true);
+    };
+    const onPageHide = () => postLead(true);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [cartItems, leadContact, token, backendUrl]);
 
   const value = {
     products,
@@ -263,6 +391,10 @@ const ShopContextProvider = (props) => {
     backendUrl,
     setToken,
     token,
+    leadContact,
+    askLead,
+    setAskLead,
+    saveLeadContact,
     siteSettings,
     categories,
   };

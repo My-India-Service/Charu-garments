@@ -77,4 +77,18 @@ const getUserCart = async (req, res) => {
   }
 };
 
-export { addToCart, updateCart, getUserCart };
+const replaceCart = async (req, res) => {
+  try {
+    const cartData =
+      req.body.cartData && typeof req.body.cartData === "object" && !Array.isArray(req.body.cartData)
+        ? req.body.cartData
+        : {};
+    await userModel.findByIdAndUpdate(req.userId, { cartData });
+    res.json({ success: true, cartData });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
+export { addToCart, updateCart, getUserCart, replaceCart };

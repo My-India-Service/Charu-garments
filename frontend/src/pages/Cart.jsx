@@ -10,8 +10,10 @@ import { parseVariant, variantPrice } from "../utils/variant";
 
 const Cart = () => {
   const navigate = useNavigate();
-  const { products, currency, cartItems, updateQuantity } =
+  const { products, currency, cartItems, updateQuantity, token, leadContact, saveLeadContact } =
     useContext(ShopContext);
+  const [leadName, setLeadName] = useState(leadContact?.name || "");
+  const [leadPhone, setLeadPhone] = useState(leadContact?.phone || "");
   const [cartData, setCartData] = useState([]);
 
   useEffect(() => {
@@ -224,9 +226,54 @@ const Cart = () => {
           <div className="w-full sm:w-[440px]">
             <div className="h-px bg-gray-100 mb-6" />
             <CartTotal showShipping={false} />
+            {!leadContact?.phone && (
+              <form
+                className="mt-5 rounded-2xl border border-gray-200 bg-white p-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  saveLeadContact(leadName, leadPhone);
+                }}
+              >
+                <p className="text-sm font-medium text-gray-800">
+                  WhatsApp par reminder chahiye?
+                </p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Login ke bina bhi number save kar sakte hain. Order adhura
+                  chhootne par yahi number admin ke paas jayega.
+                </p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <input
+                    value={leadName}
+                    onChange={(event) => setLeadName(event.target.value)}
+                    placeholder="Name"
+                    className="rounded-xl border border-gray-200 px-3 py-2 text-sm"
+                  />
+                  <input
+                    value={leadPhone}
+                    onChange={(event) => setLeadPhone(event.target.value)}
+                    placeholder="WhatsApp number"
+                    inputMode="numeric"
+                    className="rounded-xl border border-gray-200 px-3 py-2 text-sm"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="mt-3 rounded-xl bg-gray-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white"
+                >
+                  Save number
+                </button>
+              </form>
+            )}
             <div className="mt-6">
               <button
-                onClick={() => navigate("/place-order")}
+                onClick={() => {
+                  if (!token) {
+                    navigate("/login");
+                    return;
+                  }
+                  navigate("/place-order");
+                }}
                 className="w-full sm:w-auto sm:float-right flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
               >
                 Proceed to Checkout

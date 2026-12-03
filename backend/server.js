@@ -24,6 +24,8 @@ import feedbackRouter from "./routes/feedbackRoute.js";
 import sellerRouter from "./routes/sellerRoute.js";
 import crmRouter from "./routes/crmRoute.js";
 import aiRouter from "./routes/aiRoute.js";
+import leadRouter from "./routes/leadRoute.js";
+import { sendDailyLeadDigest } from "./controllers/leadController.js";
 import { robots, sitemap } from "./controllers/seoController.js";
 import { warmAiModels } from "./utils/huggingface.js";
 
@@ -73,6 +75,7 @@ app.use("/api/feedback", feedbackRouter);
 app.use("/api/seller", sellerRouter);
 app.use("/api/crm", crmRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/lead", leadRouter);
 app.get("/robots.txt", robots);
 app.get("/sitemap.xml", sitemap);
 
@@ -113,6 +116,11 @@ connectDB()
     setTimeout(() => {
       warmAiModels().catch(() => {});
     }, 45_000);
+    setInterval(() => {
+      sendDailyLeadDigest().catch((error) => {
+        console.error("Lead digest failed:", error.message);
+      });
+    }, 30 * 60 * 1000);
   })
   .catch((error) => {
     console.error("MongoDB connection failed:", error.message);

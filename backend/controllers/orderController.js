@@ -34,6 +34,7 @@ import {
   notifyRefunded,
   notifyStatusChanged,
 } from "../utils/orderMail.js";
+import { recoverBrowseLeads } from "./leadController.js";
 import {
   applyBooking,
   attachShipments,
@@ -229,6 +230,7 @@ const placeOrder = async (req, res) => {
     }
 
     await userModel.findByIdAndUpdate(userId, { cartData: {} });
+    await recoverBrowseLeads(userId);
     await rememberReferrer(userId, priced.referrerId);
     queueMail(async () => {
       await attachShipments([newOrder]);
@@ -294,6 +296,7 @@ const placeOrderStripe = async (req, res) => {
 
     if (payable === 0) {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      await recoverBrowseLeads(userId);
       await rememberReferrer(userId, priced.referrerId);
       queueMail(async () => {
       await attachShipments([newOrder]);
@@ -381,6 +384,7 @@ const verifyStripe = async (req, res) => {
       );
 
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      await recoverBrowseLeads(userId);
       if (paidOrder) {
         await rememberReferrer(userId, paidOrder.referrerId);
         queueMail(async () => {
@@ -452,6 +456,7 @@ const placeOrderRazorpay = async (req, res) => {
 
     if (payable === 0) {
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      await recoverBrowseLeads(userId);
       await rememberReferrer(userId, priced.referrerId);
       queueMail(async () => {
       await attachShipments([newOrder]);
@@ -514,6 +519,7 @@ const verifyRazorpay = async (req, res) => {
       );
 
       await userModel.findByIdAndUpdate(userId, { cartData: {} });
+      await recoverBrowseLeads(userId);
       if (paidOrder) {
         await rememberReferrer(userId, paidOrder.referrerId);
         queueMail(async () => {

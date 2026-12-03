@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { assets } from "../assets/assets";
 import RelatedProducts from "../components/RelatedProducts";
@@ -158,9 +158,7 @@ const SizeChartModal = ({ onClose }) => {
 
 const Product = () => {
   const { productId } = useParams();
-  const { products, currency, addToCart, token } = useContext(ShopContext);
-  const navigate = useNavigate();
-
+  const { products, currency, addToCart } = useContext(ShopContext);
   const [productData, setProductData] = useState(false);
   const [image, setImage] = useState("");
   const [size, setSize] = useState("");
@@ -196,12 +194,6 @@ const Product = () => {
   }, [productId]);
 
   const handleAddToCart = () => {
-    if (!token && !localStorage.getItem("token")) {
-      toast.error("Please login to add items to cart", { duration: 3500 });
-      navigate("/login");
-      return;
-    }
-
     const colors = productData.colors || [];
     if (colors.length && !color) {
       toast.error("Please select a color");
