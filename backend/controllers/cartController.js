@@ -83,7 +83,13 @@ const replaceCart = async (req, res) => {
       req.body.cartData && typeof req.body.cartData === "object" && !Array.isArray(req.body.cartData)
         ? req.body.cartData
         : {};
-    await userModel.findByIdAndUpdate(req.userId, { cartData });
+    const user = await userModel.findById(req.userId);
+    if (!user) {
+      return res.json({ success: false, message: "User not found" });
+    }
+    user.cartData = cartData;
+    user.markModified("cartData");
+    await user.save();
     res.json({ success: true, cartData });
   } catch (error) {
     console.log(error);

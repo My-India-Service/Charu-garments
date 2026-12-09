@@ -50,11 +50,25 @@ const countCart = (cart) => {
 const mergeCarts = (base, extra) => {
   const next = structuredClone(base || {});
   Object.entries(extra || {}).forEach(([itemId, sizes]) => {
+    if (!sizes || typeof sizes !== "object") return;
     next[itemId] = next[itemId] || {};
-    Object.entries(sizes || {}).forEach(([size, qty]) => {
+    Object.entries(sizes).forEach(([size, qty]) => {
       if (Number(qty) > 0) {
         next[itemId][size] = (Number(next[itemId][size]) || 0) + Number(qty);
       }
+    });
+  });
+  return next;
+};
+
+const keepCartLines = (primary, extra) => {
+  const next = structuredClone(primary || {});
+  Object.entries(extra || {}).forEach(([itemId, sizes]) => {
+    if (!sizes || typeof sizes !== "object") return;
+    next[itemId] = next[itemId] || {};
+    Object.entries(sizes).forEach(([size, qty]) => {
+      const count = Number(qty) || 0;
+      if (count > (Number(next[itemId][size]) || 0)) next[itemId][size] = count;
     });
   });
   return next;
@@ -77,8 +91,15 @@ const ShopContextProvider = (props) => {
   );
   const [askLead, setAskLead] = useState(false);
   const cartRef = useRef(cartItems);
+  const guestRef = useRef(cartItems);
   const contactRef = useRef(leadContact);
   const tokenRef = useRef("");
+  const cartSyncRef = useRef(null);
+
+  if (!localStorage.getItem("token")) {
+    guestRef.current = cartItems;
+  }
+  cartRef.current = cartItems;
   const [deliverySettings, setDeliverySettings] = useState({
     defaultCharge: 10,
     freeAbove: 0,
@@ -141,7 +162,12 @@ const ShopContextProvider = (props) => {
     }
 
     setCartItems(cartData);
-    if (!token && !phoneDigits(leadContact.phone)) setAskLead(true);
+    cartRef.current = cartData;
+    if (!token) {
+      guestRef.current = cartData;
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cartData));
+      if (!phoneDigits(leadContact.phone)) setAskLead(true);
+    }
 
     if (token) {
       try {
@@ -186,6 +212,11 @@ const ShopContextProvider = (props) => {
     }
 
     setCartItems(cartData);
+    cartRef.current = cartData;
+    if (!token) {
+      guestRef.current = cartData;
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cartData));
+    }
 
     if (token) {
       try {
@@ -238,29 +269,53 @@ const ShopContextProvider = (props) => {
     }
   };
 
+  const guestCartSnapshot = () => {
+    const stored = readJson(GUEST_CART_KEY, {});
+    const remembered = guestRef.current || {};
+    const live = !tokenRef.current ? cartRef.current || {} : {};
+    return keepCartLines(keepCartLines(live, remembered), stored);
+  };
+
   const getUserCart = async (userToken) => {
-    try {
-      const response = await axios.post(
-        backendUrl + "/api/cart/get",
-        {},
-        { headers: { token: userToken } },
-      );
-      if (!response.data.success) return;
-      const guest = readJson(GUEST_CART_KEY, {});
-      const merged = mergeCarts(response.data.cartData || {}, guest);
-      setCartItems(merged);
-      if (countCart(guest) > 0) {
-        localStorage.removeItem(GUEST_CART_KEY);
-        await axios.post(
-          backendUrl + "/api/cart/replace",
-          { cartData: merged },
+    if (cartSyncRef.current) return cartSyncRef.current;
+
+    const guest = guestCartSnapshot();
+    cartSyncRef.current = (async () => {
+      try {
+        const response = await axios.post(
+          backendUrl + "/api/cart/get",
+          {},
           { headers: { token: userToken } },
         );
+        if (!response.data.success) {
+          if (countCart(guest) > 0) setCartItems(guest);
+          return;
+        }
+        const merged = mergeCarts(response.data.cartData || {}, guest);
+        cartRef.current = merged;
+        setCartItems(merged);
+        if (countCart(guest) > 0) {
+          const saved = await axios.post(
+            backendUrl + "/api/cart/replace",
+            { cartData: merged },
+            { headers: { token: userToken } },
+          );
+          if (!saved.data?.success) {
+            throw new Error(saved.data?.message || "Could not save cart");
+          }
+          guestRef.current = {};
+          localStorage.removeItem(GUEST_CART_KEY);
+        }
+      } catch (error) {
+        console.log(error);
+        if (countCart(guest) > 0) setCartItems(guest);
+        toast.error(error.message);
+      } finally {
+        cartSyncRef.current = null;
       }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.message);
-    }
+    })();
+
+    return cartSyncRef.current;
   };
 
   const saveLeadContact = (name, phone) => {
@@ -320,7 +375,8 @@ const ShopContextProvider = (props) => {
   }, [token]);
 
   useEffect(() => {
-    if (localStorage.getItem("token")) return;
+    if (token || localStorage.getItem("token")) return;
+    guestRef.current = cartItems;
     localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cartItems));
   }, [cartItems, token]);
 

@@ -31,8 +31,8 @@ const Login = () => {
           referralCode,
         });
         if (response.data.success) {
-          setToken(response.data.token);
           localStorage.setItem("token", response.data.token);
+          setToken(response.data.token);
           localStorage.removeItem("referralCode");
           const friendBonus = Number(response.data.signupBonus?.friend) || 0;
           toast.success(
@@ -50,8 +50,8 @@ const Login = () => {
           password,
         });
         if (response.data.success) {
-          setToken(response.data.token);
           localStorage.setItem("token", response.data.token);
+          setToken(response.data.token);
           toast.success("Login successful");
           navigate("/");
         } else {
