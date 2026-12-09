@@ -1,7 +1,7 @@
 export const SIZE_SETS = {
   apparel: ["S", "M", "L", "XL", "XXL"],
   bottom: ["28", "30", "32", "34", "36"],
-  cm: ["75 cm", "80 cm", "85 cm", "90 cm", "95 cm", "100 cm", "105 cm", "110 cm"],
+  cm: ["22 cm","65 cm","60 cm","24 cm","75 cm", "80 cm", "85 cm", "90 cm", "95 cm", "100 cm", "105 cm", "110 cm"],
 };
 
 export const SIZE_TYPES = [
