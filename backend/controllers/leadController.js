@@ -56,7 +56,7 @@ const readUser = async (token) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (!decoded?.id) return null;
-    return userModel.findById(decoded.id).select("name email phone");
+    return userModel.findById(decoded.id).select("name email phone cartData");
   } catch {
     return null;
   }
@@ -99,7 +99,10 @@ const syncLead = async (req, res) => {
     const name = String(req.body.name || user?.name || "")
       .trim()
       .slice(0, 80);
-    const cart = await snapshot(cartLines(req.body.cartData));
+    // Logged-in carts live on the user. A page load can send an empty cart
+    // before the saved cart arrives, and that was wiping this row.
+    const source = user ? user.cartData : req.body.cartData;
+    const cart = await snapshot(cartLines(source));
     const id = user ? `user:${user._id}` : visitorId;
 
     if ((user && !cart.itemCount) || (!cart.itemCount && !phone)) {
@@ -173,15 +176,63 @@ const leadsForDay = async (dateStr, kind) => {
   };
 };
 
+const loggedInCarts = async () => {
+  const users = await userModel.aggregate([
+    {
+      $addFields: {
+        cartSize: {
+          $size: {
+            $objectToArray: {
+              $cond: [{ $eq: [{ $type: "$cartData" }, "object"] }, "$cartData", {}],
+            },
+          },
+        },
+      },
+    },
+    { $match: { cartSize: { $gt: 0 } } },
+    { $project: { name: 1, email: 1, phone: 1, cartData: 1, updatedAt: 1 } },
+    { $limit: 300 },
+  ]);
+
+  const rows = [];
+  for (const user of users) {
+    const cart = await snapshot(cartLines(user.cartData));
+    if (!cart.itemCount) continue;
+    rows.push({
+      _id: String(user._id),
+      visitorId: `user:${user._id}`,
+      userId: String(user._id),
+      name: user.name || "",
+      email: user.email || "",
+      phone: normalizePhone(user.phone),
+      loggedIn: true,
+      kind: "cart",
+      items: cart.items,
+      itemCount: cart.itemCount,
+      subtotal: cart.subtotal,
+      lastSeenAt: user.updatedAt || null,
+      label: "Logged in",
+    });
+  }
+  return rows;
+};
+
+const guestCarts = async () => {
+  const leads = await browseLeadModel
+    .find({ itemCount: { $gt: 0 }, loggedIn: false })
+    .sort({ lastSeenAt: -1 })
+    .limit(300)
+    .lean();
+  return leads.map((lead) => ({ ...lead, label: "Guest" }));
+};
+
 const openCarts = async (kind) => {
-  const match = { itemCount: { $gt: 0 } };
-  if (kind === "guest") match.loggedIn = false;
-  if (kind === "user") match.loggedIn = true;
-  const leads = await browseLeadModel.find(match).sort({ lastSeenAt: -1 }).limit(300).lean();
-  return leads.map((lead) => ({
-    ...lead,
-    label: lead.loggedIn ? "Logged in" : "Guest",
-  }));
+  if (kind === "guest") return guestCarts();
+  if (kind === "user") return loggedInCarts();
+  const [users, guests] = await Promise.all([loggedInCarts(), guestCarts()]);
+  return [...users, ...guests].sort(
+    (a, b) => new Date(b.lastSeenAt || 0) - new Date(a.lastSeenAt || 0),
+  );
 };
 
 const adminLeads = async (req, res) => {

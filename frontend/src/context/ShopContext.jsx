@@ -82,6 +82,7 @@ const ShopContextProvider = (props) => {
   const guestRef = useRef(cartItems);
   const tokenRef = useRef("");
   const cartSyncRef = useRef(null);
+  const cartReadyRef = useRef(!localStorage.getItem("token"));
 
   if (!localStorage.getItem("token")) {
     guestRef.current = cartItems;
@@ -298,6 +299,7 @@ const ShopContextProvider = (props) => {
         toast.error(error.message);
       } finally {
         cartSyncRef.current = null;
+        cartReadyRef.current = true;
       }
     })();
 
@@ -359,6 +361,8 @@ const ShopContextProvider = (props) => {
 
   useEffect(() => {
     const postLead = (keepalive) => {
+      const account = Boolean(tokenRef.current || localStorage.getItem("token"));
+      if (account && !cartReadyRef.current) return;
       const cartData = cartRef.current || {};
       const payload = {
         visitorId: visitorId(),
