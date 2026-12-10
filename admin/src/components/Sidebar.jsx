@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { PlusCircle, List, ClipboardList, Boxes, Undo2, Tags, Megaphone, Truck, Settings, Gift, Handshake, MessageSquare, Store, Users, MapPinned, Phone, X } from "lucide-react";
+import { PlusCircle, List, ClipboardList, Boxes, Undo2, Tags, Megaphone, Truck, Settings, Gift, Handshake, MessageSquare, Store, Users, MapPinned, ShoppingCart, X } from "lucide-react";
 
 const navItems = [
   { to: "/add", icon: PlusCircle, label: "Add Items" },
@@ -10,7 +10,7 @@ const navItems = [
   { to: "/orders", icon: ClipboardList, label: "Orders" },
   { to: "/tracking", icon: MapPinned, label: "Store tracking" },
   { to: "/crm", icon: Users, label: "CRM" },
-  { to: "/leads", icon: Phone, label: "Daily leads" },
+  { to: "/leads", icon: ShoppingCart, label: "Open carts" },
   { to: "/sellers", icon: Store, label: "Sellers" },
   { to: "/returns", icon: Undo2, label: "Returns" },
   { to: "/offers", icon: Megaphone, label: "Offers" },

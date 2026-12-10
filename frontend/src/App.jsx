@@ -25,7 +25,6 @@ import SearchBar from "./components/SearchBar";
 import Footer from "./components/Footer";
 import AiAssistant from "./components/AiAssistant";
 import WhatsAppBulkButton from "./components/WhatsAppBulkButton";
-import LeadCapture from "./components/LeadCapture";
 
 const NO_FOOTER_ROUTES = ["/place-order", "/orders", "/cart"];
 
@@ -85,7 +84,6 @@ const App = () => {
       </div>
 
       {showFooter && <Footer />}
-      <LeadCapture />
       <WhatsAppBulkButton />
       <AiAssistant />
     </div>

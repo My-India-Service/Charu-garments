@@ -173,20 +173,29 @@ const leadsForDay = async (dateStr, kind) => {
   };
 };
 
+const openCarts = async (kind) => {
+  const match = { itemCount: { $gt: 0 } };
+  if (kind === "guest") match.loggedIn = false;
+  if (kind === "user") match.loggedIn = true;
+  const leads = await browseLeadModel.find(match).sort({ lastSeenAt: -1 }).limit(300).lean();
+  return leads.map((lead) => ({
+    ...lead,
+    label: lead.loggedIn ? "Logged in" : "Guest",
+  }));
+};
+
 const adminLeads = async (req, res) => {
   try {
-    const kind = ["guest", "cart"].includes(req.query.kind) ? req.query.kind : "all";
-    const { day, leads } = await leadsForDay(req.query.date, kind);
-    const withPhone = leads.filter((lead) => lead.phone).length;
-    const withCart = leads.filter((lead) => lead.itemCount > 0).length;
+    const kind = ["guest", "user"].includes(req.query.kind) ? req.query.kind : "all";
+    const leads = await openCarts(kind);
+    const pieces = leads.reduce((sum, lead) => sum + Number(lead.itemCount || 0), 0);
     res.json({
       success: true,
-      day,
       summary: {
-        total: leads.length,
-        withoutLogin: leads.filter((lead) => !lead.loggedIn).length,
-        leftCart: withCart,
-        whatsappReady: withPhone,
+        carts: leads.length,
+        loggedIn: leads.filter((lead) => lead.loggedIn).length,
+        guests: leads.filter((lead) => !lead.loggedIn).length,
+        pieces,
       },
       leads,
     });

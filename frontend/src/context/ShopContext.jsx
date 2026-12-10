@@ -8,7 +8,6 @@ export const ShopContext = createContext();
 
 const GUEST_CART_KEY = "charuGuestCart";
 const VISITOR_KEY = "charuVisitorId";
-const LEAD_KEY = "charuLeadContact";
 
 const readJson = (key, fallback) => {
   try {
@@ -28,13 +27,6 @@ const visitorId = () => {
     localStorage.setItem(VISITOR_KEY, id);
   }
   return id;
-};
-
-const phoneDigits = (value) => {
-  let digits = String(value || "").replace(/\D/g, "");
-  if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
-  if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
-  return /^[6-9]\d{9}$/.test(digits) ? digits : "";
 };
 
 const countCart = (cart) => {
@@ -86,13 +78,8 @@ const ShopContextProvider = (props) => {
     localStorage.getItem("token") ? {} : readJson(GUEST_CART_KEY, {}),
   );
   const [token, setToken] = useState("");
-  const [leadContact, setLeadContact] = useState(() =>
-    readJson(LEAD_KEY, { name: "", phone: "" }),
-  );
-  const [askLead, setAskLead] = useState(false);
   const cartRef = useRef(cartItems);
   const guestRef = useRef(cartItems);
-  const contactRef = useRef(leadContact);
   const tokenRef = useRef("");
   const cartSyncRef = useRef(null);
 
@@ -166,7 +153,6 @@ const ShopContextProvider = (props) => {
     if (!token) {
       guestRef.current = cartData;
       localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cartData));
-      if (!phoneDigits(leadContact.phone)) setAskLead(true);
     }
 
     if (token) {
@@ -318,20 +304,6 @@ const ShopContextProvider = (props) => {
     return cartSyncRef.current;
   };
 
-  const saveLeadContact = (name, phone) => {
-    const normalized = phoneDigits(phone);
-    if (!normalized) {
-      toast.error("Enter a valid 10-digit WhatsApp number");
-      return false;
-    }
-    const next = { name: String(name || "").trim().slice(0, 80), phone: normalized };
-    localStorage.setItem(LEAD_KEY, JSON.stringify(next));
-    setLeadContact(next);
-    setAskLead(false);
-    toast.success("WhatsApp number saved");
-    return true;
-  };
-
   useEffect(() => {
     getProductsData();
   }, []);
@@ -382,20 +354,14 @@ const ShopContextProvider = (props) => {
 
   useEffect(() => {
     cartRef.current = cartItems;
-    contactRef.current = leadContact;
     tokenRef.current = token;
-  }, [cartItems, leadContact, token]);
+  }, [cartItems, token]);
 
   useEffect(() => {
     const postLead = (keepalive) => {
       const cartData = cartRef.current || {};
-      const contact = contactRef.current || {};
-      const phone = phoneDigits(contact.phone);
-      if (!countCart(cartData) && !phone) return;
       const payload = {
         visitorId: visitorId(),
-        name: contact.name || "",
-        phone,
         cartData,
       };
       const headers = { "Content-Type": "application/json" };
@@ -425,7 +391,7 @@ const ShopContextProvider = (props) => {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [cartItems, leadContact, token, backendUrl]);
+  }, [cartItems, token, backendUrl]);
 
   const value = {
     products,
@@ -447,10 +413,6 @@ const ShopContextProvider = (props) => {
     backendUrl,
     setToken,
     token,
-    leadContact,
-    askLead,
-    setAskLead,
-    saveLeadContact,
     siteSettings,
     categories,
   };
