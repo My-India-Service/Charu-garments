@@ -23,6 +23,22 @@ import {
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
+function fleetShipments(order) {
+  return (order.shipments || []).filter((shipment) => shipment.shippingMode !== "own");
+}
+
+function fleetOnly(order) {
+  const rows = fleetShipments(order);
+  return rows.length > 0 && rows.every((shipment) => shipment.carrier === "charu_fleet" || shipment.dispatchMode === "fleet");
+}
+
+function fleetRider(order) {
+  return (order.shipments || []).find(
+    (shipment) =>
+      (shipment.carrier === "charu_fleet" || shipment.dispatchMode === "fleet") && shipment.riderName,
+  );
+}
+
 function fmtDateTime(date) {
   if (!date) return null;
   return new Intl.DateTimeFormat("en-IN", {
@@ -63,18 +79,43 @@ function getDescriptionSegments(key, time, order) {
         d(t),
         s(". Our team is packing your items and completing quality checks."),
       ];
-    case "Ready to Dispatch":
+    case "Ready to Dispatch": {
+      const rider = fleetRider(order);
+      if (rider && fleetOnly(order)) {
+        return [
+          s("Assigned to "),
+          d(rider.riderName),
+          s(rider.riderPhone ? ` (${rider.riderPhone})` : ""),
+          s(" on "),
+          d(t),
+          s(". Charu Store Delivery will pick up your order."),
+        ];
+      }
       return [
         s("Your order was packed and marked ready to dispatch on "),
         d(t),
         s(". The courier pickup is being arranged."),
       ];
+    }
     case "Shipped":
       if (order.fulfillment === "pickup") {
         return [
           s("Your order was packed on "),
           d(t),
           s(". It will be kept ready at the store."),
+        ];
+      }
+      if (fleetOnly(order)) {
+        const rider = fleetRider(order);
+        return [
+          s("Picked up"),
+          rider ? s(" by ") : s(""),
+          rider ? d(rider.riderName) : s(""),
+          s(" on "),
+          d(t),
+          s(". The parcel is on the way to "),
+          d(a.city),
+          s("."),
         ];
       }
       return [
@@ -90,6 +131,17 @@ function getDescriptionSegments(key, time, order) {
           s("Your order is ready for pickup on "),
           d(t),
           s(". Come to the shop and share your pickup code."),
+        ];
+      }
+      if (fleetOnly(order)) {
+        const rider = fleetRider(order);
+        return [
+          rider ? d(rider.riderName) : s("Your Charu Store rider"),
+          s(" is out for delivery to "),
+          d(fullName),
+          s(" on "),
+          d(t),
+          s("."),
         ];
       }
       return [
@@ -158,7 +210,8 @@ function buildSteps(order) {
     {
       key: "Shipped",
       Icon: Truck,
-      label: order.fulfillment === "pickup" ? "Packed for pickup" : "Shipped",
+      label:
+        order.fulfillment === "pickup" ? "Packed for pickup" : fleetOnly(order) ? "Picked up" : "Shipped",
       location: "Charu Garments Dispatch Center, Bhimavaram",
       _fallbackTime: addMinutes(createdAt, 120),
     },

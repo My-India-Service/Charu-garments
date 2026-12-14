@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import Navbar from "./components/Navbar";
@@ -22,6 +22,7 @@ import Feedback from "./pages/Feedback";
 import Sellers from "./pages/Sellers";
 import Crm from "./pages/Crm";
 import Leads from "./pages/Leads";
+import Dashboard from "./pages/Dashboard";
 
 export const backendUrl =
   import.meta.env.VITE_BACKEND_URL || "https://charustore.in";
@@ -68,6 +69,7 @@ const App = () => {
             <main className="flex-1 md:ml-[18%] overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 text-base text-gray-600">
               <div className="mx-auto max-w-6xl">
                 <Routes>
+                  <Route path="/" element={<Dashboard token={token} />} />
                   <Route path="/add" element={<Add token={token} />} />
                   <Route path="/list" element={<List token={token} />} />
                   <Route path="/categories" element={<Categories token={token} />} />
@@ -84,6 +86,7 @@ const App = () => {
                   <Route path="/feedback" element={<Feedback token={token} />} />
                   <Route path="/sellers" element={<Sellers token={token} />} />
                   <Route path="/settings" element={<Settings token={token} />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </div>
             </main>

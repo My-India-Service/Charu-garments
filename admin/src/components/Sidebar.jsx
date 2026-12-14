@@ -1,8 +1,9 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { PlusCircle, List, ClipboardList, Boxes, Undo2, Tags, Megaphone, Truck, Settings, Gift, Handshake, MessageSquare, Store, Users, MapPinned, ShoppingCart, X } from "lucide-react";
+import { PlusCircle, List, ClipboardList, Boxes, Undo2, Tags, Megaphone, Truck, Settings, Gift, Handshake, MessageSquare, Store, Users, MapPinned, ShoppingCart, LayoutDashboard, X } from "lucide-react";
 
 const navItems = [
+  { to: "/", icon: LayoutDashboard, label: "Dashboard", end: true },
   { to: "/add", icon: PlusCircle, label: "Add Items" },
   { to: "/list", icon: List, label: "List Items" },
   { to: "/categories", icon: Tags, label: "Categories" },
@@ -66,10 +67,11 @@ const Sidebar = ({ isOpen, onClose }) => {
 
         {/* Navigation */}
         <nav className="flex flex-col gap-1 p-3 flex-1 mt-0 md:mt-0 overflow-y-auto">
-          {navItems.map(({ to, icon: Icon, label }) => (
+          {navItems.map(({ to, icon: Icon, label, end }) => (
             <NavLink
               key={to}
               to={to}
+              end={end}
               onClick={() => {
                 if (window.innerWidth < 768) onClose();
               }}

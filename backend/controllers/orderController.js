@@ -688,7 +688,11 @@ const updateOrderStatus = async (req, res) => {
       const charuShipment = (order.shipments || []).find(
         (shipment) => !shipment.sellerId && shipment.shippingMode === "charustore" && !shipment.awb,
       );
-      if (charuShipment) {
+      if (
+        charuShipment &&
+        charuShipment.dispatchMode !== "fleet" &&
+        charuShipment.carrier !== "charu_fleet"
+      ) {
         applyBooking(charuShipment, await bookShipment(order, charuShipment));
       }
     }

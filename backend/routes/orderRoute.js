@@ -14,6 +14,12 @@ import {
   listTracking,
   bookCourier,
 } from "../controllers/orderController.js";
+import {
+  assignFleetRider,
+  deliverFleet,
+  setFleetMode,
+  setFleetStatus,
+} from "../controllers/logisticsController.js";
 
 import adminAuth from "../middleware/adminAuth.js";
 import authUser from "../middleware/auth.js";
@@ -26,6 +32,10 @@ const orderRouter = express.Router();
 orderRouter.post("/list", adminAuth, allOrders);
 orderRouter.get("/tracking", adminAuth, listTracking);
 orderRouter.post("/book", adminAuth, bookCourier);
+orderRouter.post("/fleet/assign", adminAuth, assignFleetRider);
+orderRouter.post("/fleet/mode", adminAuth, setFleetMode);
+orderRouter.post("/fleet/status", adminAuth, setFleetStatus);
+orderRouter.post("/fleet/deliver", adminAuth, deliverFleet);
 
 // Update order status (Admin / Delivery Partner)
 orderRouter.patch("/:id/status", adminAuth, updateOrderStatus);

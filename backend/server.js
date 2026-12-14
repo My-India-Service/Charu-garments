@@ -25,6 +25,8 @@ import sellerRouter from "./routes/sellerRoute.js";
 import crmRouter from "./routes/crmRoute.js";
 import aiRouter from "./routes/aiRoute.js";
 import leadRouter from "./routes/leadRoute.js";
+import dashboardRouter from "./routes/dashboardRoute.js";
+import riderRouter from "./routes/riderRoute.js";
 import { sendDailyLeadDigest } from "./controllers/leadController.js";
 import { robots, sitemap } from "./controllers/seoController.js";
 import { warmAiModels } from "./utils/huggingface.js";
@@ -76,6 +78,8 @@ app.use("/api/seller", sellerRouter);
 app.use("/api/crm", crmRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/lead", leadRouter);
+app.use("/api/dashboard", dashboardRouter);
+app.use("/api/rider", riderRouter);
 app.get("/robots.txt", robots);
 app.get("/sitemap.xml", sitemap);
 

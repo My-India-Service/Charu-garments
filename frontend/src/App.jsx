@@ -25,6 +25,7 @@ import SearchBar from "./components/SearchBar";
 import Footer from "./components/Footer";
 import AiAssistant from "./components/AiAssistant";
 import WhatsAppBulkButton from "./components/WhatsAppBulkButton";
+import Logistic from "./pages/Logistic";
 
 const NO_FOOTER_ROUTES = ["/place-order", "/orders", "/cart"];
 
@@ -42,6 +43,10 @@ const App = () => {
   const showFooter = !NO_FOOTER_ROUTES.some((route) =>
     pathname.startsWith(route),
   );
+
+  if (pathname === "/logistic" || pathname.startsWith("/logistic/")) {
+    return <Logistic />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F0EA] text-[#1C1917]">

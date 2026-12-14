@@ -186,9 +186,17 @@ const orderSchema = new mongoose.Schema({
         },
         carrier: {
           type: String,
-          enum: ["shiprocket", "nimbuspost", "ithink", "own", ""],
+          enum: ["shiprocket", "nimbuspost", "ithink", "own", "charu_fleet", ""],
           default: "",
         },
+        dispatchMode: {
+          type: String,
+          enum: ["3pl", "fleet"],
+          default: "3pl",
+        },
+        riderId: { type: String, default: "" },
+        riderName: { type: String, default: "" },
+        riderPhone: { type: String, default: "" },
         courierName: { type: String, default: "" },
         trackingId: { type: String, default: "" },
         trackingUrl: { type: String, default: "" },

@@ -11,6 +11,7 @@ import {
   updateCarrier,
   testCarrier,
   updateDeliverySettings,
+  updateFleet,
 } from "../controllers/deliveryController.js";
 
 const deliveryRouter = express.Router();
@@ -21,6 +22,7 @@ deliveryRouter.get("/admin", adminAuth, adminDelivery);
 deliveryRouter.post("/settings", adminAuth, updateDeliverySettings);
 deliveryRouter.post("/carrier", adminAuth, updateCarrier);
 deliveryRouter.post("/carrier/test", adminAuth, testCarrier);
+deliveryRouter.post("/fleet", adminAuth, updateFleet);
 deliveryRouter.post("/rule", adminAuth, addDeliveryRule);
 deliveryRouter.post("/rule/remove", adminAuth, removeDeliveryRule);
 deliveryRouter.post("/fast-rule", adminAuth, addFastRule);

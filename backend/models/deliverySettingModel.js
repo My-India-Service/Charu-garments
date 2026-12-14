@@ -45,6 +45,8 @@ const deliverySettingSchema = new mongoose.Schema({
   pickupCity: { type: String, default: "" },
   pickupState: { type: String, default: "" },
   pickupPincode: { type: String, default: "" },
+  fleetEnabled: { type: Boolean, default: false },
+  fleetPincodes: { type: [String], default: [] },
 });
 
 const deliverySettingModel =

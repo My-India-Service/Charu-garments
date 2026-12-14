@@ -26,12 +26,16 @@ const tokenCache = new Map();
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
-const carrierName = (carrier) => {
+export const carrierName = (carrier) => {
   if (carrier === "nimbuspost") return "NimbusPost";
   if (carrier === "ithink") return "iThink Logistics";
   if (carrier === "shiprocket") return "Shiprocket";
+  if (carrier === "charu_fleet") return "Charu Store Logistics";
   return "";
 };
+
+export const isFleetShipment = (shipment) =>
+  shipment?.dispatchMode === "fleet" || shipment?.carrier === "charu_fleet";
 
 export const activeCarrier = (settings) => {
   if (settings?.carrier === "nimbuspost") return "nimbuspost";
@@ -87,11 +91,15 @@ export const composeShipments = (order, sellers, settings) => {
   const carrier = activeCarrier(settings);
   const seed = STATUSES.includes(order.status) ? order.status : "Order Placed";
   const when = order.date || Date.now();
+  const pin = digits(order.address?.zipcode || order.address?.pincode).slice(0, 6);
+  const fleetOn =
+    Boolean(settings?.fleetEnabled) && (settings?.fleetPincodes || []).includes(pin);
 
   return [...grouped.entries()].map(([sellerId, items]) => {
     const seller = byId.get(sellerId);
     const isCharu = !sellerId;
     const mode = isCharu || seller?.shippingMode !== "own" ? "charustore" : "own";
+    const useFleet = mode === "charustore" && fleetOn;
     return {
       sellerId,
       sellerName: isCharu
@@ -102,8 +110,16 @@ export const composeShipments = (order, sellers, settings) => {
         : seller?.email || "",
       status: seed,
       shippingMode: mode,
-      carrier: mode === "own" ? "own" : carrier,
-      courierName: mode === "own" ? seller?.ownCourierName || "" : carrierName(carrier),
+      dispatchMode: useFleet ? "fleet" : "3pl",
+      carrier: mode === "own" ? "own" : useFleet ? "charu_fleet" : carrier,
+      riderId: "",
+      riderName: "",
+      riderPhone: "",
+      courierName: mode === "own"
+        ? seller?.ownCourierName || ""
+        : useFleet
+          ? "Charu Store Logistics"
+          : carrierName(carrier),
       trackingId: "",
       trackingUrl: "",
       awb: "",
@@ -486,6 +502,9 @@ export const bookShipment = async (order, shipment) => {
   if (shipment.shippingMode !== "charustore") {
     return { booked: false, reason: "This store ships with its own courier" };
   }
+  if (isFleetShipment(shipment)) {
+    return { booked: false, skipped: true };
+  }
   const settings = await getDeliverySettings();
   const carrier = activeCarrier(settings);
   const seller = shipment.sellerId
@@ -513,6 +532,7 @@ export const bookShipment = async (order, shipment) => {
 };
 
 export const applyBooking = (shipment, result) => {
+  if (!result || result.skipped) return;
   shipment.carrier = result.carrier || shipment.carrier;
   if (result.booked) {
     shipment.shipmentId = result.shipmentId || shipment.shipmentId;
@@ -526,10 +546,29 @@ export const applyBooking = (shipment, result) => {
   shipment.carrierError = result.error || result.reason || "Courier booking is pending";
 };
 
-const pushStatus = (shipment, status, note) => {
+export const pushShipmentStatus = (shipment, status, note) => {
   shipment.status = status;
   shipment.history = shipment.history || [];
   shipment.history.push({ status, date: Date.now(), note: note || "" });
+};
+
+const pushStatus = pushShipmentStatus;
+
+export const findShipment = (order, sellerId) =>
+  (order.shipments || []).find((row) => String(row.sellerId || "") === String(sellerId || ""));
+
+export const syncOrderFromShipments = (order) => {
+  if (["Cancelled", "Delivered"].includes(order.status)) return false;
+  const active = (order.shipments || []).filter((shipment) => shipment.status !== "Cancelled");
+  if (!active.length) return false;
+  const min = Math.min(...active.map((shipment) => RANK[shipment.status] ?? 0));
+  if ((RANK[order.status] ?? 0) >= min) return false;
+  const next = Object.keys(RANK).find((key) => RANK[key] === min);
+  if (!next) return false;
+  order.status = next;
+  order.statusHistory = order.statusHistory || [];
+  order.statusHistory.push({ status: next, date: Date.now() });
+  return true;
 };
 
 export const rollupOrderStatus = (order) => {
@@ -604,6 +643,9 @@ export const bookStoreShipment = async (orderId, sellerId) => {
   if (shipment.shippingMode !== "charustore") {
     return { error: `${shipment.sellerName} uses its own courier` };
   }
+  if (isFleetShipment(shipment)) {
+    return { error: "This shipment is on Charu fleet. Assign a rider from Logistics." };
+  }
   const booking = await bookShipment(order, shipment);
   applyBooking(shipment, booking);
   if (booking.booked && shipment.status === "Order Placed") {
@@ -637,6 +679,10 @@ export const trackingRows = async () => {
       phone: order.address?.phone || "",
       city: order.address?.city || "",
       fulfillment: order.fulfillment,
+      street: order.address?.street || "",
+      pincode: digits(order.address?.zipcode || order.address?.pincode).slice(0, 6),
+      paymentMethod: order.paymentMethod || "",
+      amount: order.amount || 0,
       shipment,
     })),
   );

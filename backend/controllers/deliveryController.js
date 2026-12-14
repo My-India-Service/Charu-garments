@@ -229,6 +229,35 @@ const testCarrier = async (req, res) => {
   }
 };
 
+const parseFleetPins = (value) => {
+  const source = Array.isArray(value) ? value.join(",") : String(value || "");
+  return [
+    ...new Set(
+      source
+        .split(/[\s,]+/)
+        .map((part) => String(part).replace(/\D/g, ""))
+        .filter((pin) => /^\d{6}$/.test(pin)),
+    ),
+  ];
+};
+
+const updateFleet = async (req, res) => {
+  try {
+    const settings = await getDeliverySettings();
+    settings.fleetEnabled = Boolean(req.body.fleetEnabled);
+    settings.fleetPincodes = parseFleetPins(req.body.fleetPincodes);
+    await settings.save();
+    res.json({
+      success: true,
+      message: "Charu fleet zones saved",
+      settings: presentSettings(settings),
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 const quote = async (req, res) => {
   try {
     const subtotal = orderSubtotal(req.body.items || []);
@@ -256,5 +285,6 @@ export {
   removeFastRule,
   updateCarrier,
   testCarrier,
+  updateFleet,
   quote,
 };

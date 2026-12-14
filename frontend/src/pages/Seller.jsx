@@ -7,7 +7,13 @@ import SellerProductForm from "./SellerProductForm";
 import { ShopContext } from "../context/ShopContext";
 
 const carrierLabel = (carrier) =>
-  carrier === "nimbuspost" ? "NimbusPost" : carrier === "ithink" ? "iThink Logistics" : "Shiprocket";
+  carrier === "nimbuspost"
+    ? "NimbusPost"
+    : carrier === "ithink"
+      ? "iThink Logistics"
+      : carrier === "charu_fleet"
+        ? "Charu Store Logistics"
+        : "Shiprocket";
 
 const statusLabel = {
   pending: "Waiting for approval",

@@ -525,11 +525,19 @@ const OrderDetails = () => {
                     <p className="mt-1 text-xs text-gray-500">
                       {shipment.shippingMode === "own"
                         ? `Own courier${shipment.courierName ? ` · ${shipment.courierName}` : ""}`
-                        : shipment.carrier === "nimbuspost"
-                          ? "Charu Store · NimbusPost"
-                          : shipment.carrier === "ithink"
-                            ? "Charu Store · iThink Logistics"
-                            : "Charu Store · Shiprocket"}
+                        : shipment.carrier === "charu_fleet" || shipment.dispatchMode === "fleet"
+                          ? `Charu Store Delivery${
+                              shipment.riderName
+                                ? ` · Rider: ${shipment.riderName}${
+                                    shipment.riderPhone ? ` · ${shipment.riderPhone}` : ""
+                                  }`
+                                : ""
+                            }`
+                          : shipment.carrier === "nimbuspost"
+                            ? "Charu Store · NimbusPost"
+                            : shipment.carrier === "ithink"
+                              ? "Charu Store · iThink Logistics"
+                              : "Charu Store · Shiprocket"}
                     </p>
                     {(shipment.awb || shipment.trackingId) && (
                       <p className="mt-1 text-xs text-gray-600">

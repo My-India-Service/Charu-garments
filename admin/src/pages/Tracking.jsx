@@ -4,7 +4,13 @@ import { toast } from "react-hot-toast";
 import { backendUrl } from "../App";
 
 const carrierLabel = (carrier) =>
-  carrier === "nimbuspost" ? "NimbusPost" : carrier === "ithink" ? "iThink Logistics" : "Shiprocket";
+  carrier === "nimbuspost"
+    ? "NimbusPost"
+    : carrier === "ithink"
+      ? "iThink Logistics"
+      : carrier === "charu_fleet"
+        ? "Charu Store Logistics"
+        : "Shiprocket";
 
 const modeLabel = (shipment) => {
   if (shipment?.shippingMode === "own") {
@@ -139,6 +145,8 @@ const Tracking = ({ token }) => {
                 <p className="mt-2 text-sm text-amber-700">{shipment.carrierError}</p>
               )}
               {shipment.shippingMode === "charustore" &&
+                shipment.dispatchMode !== "fleet" &&
+                shipment.carrier !== "charu_fleet" &&
                 !shipment.awb &&
                 ["Order Placed", "Packing", "Ready to Dispatch"].includes(shipment.status) && (
                 <button
