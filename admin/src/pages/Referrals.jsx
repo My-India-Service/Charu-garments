@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const empty = {
   enabled: true,
@@ -20,7 +20,7 @@ const Referrals = ({ token }) => {
 
   const load = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/referral/admin", {
+      const response = await http.get("/api/referral/admin", {
         headers: { token },
       });
       if (response.data.success) {
@@ -48,7 +48,7 @@ const Referrals = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(backendUrl + "/api/referral/settings", form, {
+      const response = await http.post("/api/referral/settings", form, {
         headers: { token },
       });
       if (response.data.success) {

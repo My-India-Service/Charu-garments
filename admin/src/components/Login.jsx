@@ -1,8 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { backendUrl } from "../App";
 import { assets } from "../assets/assets";
 
 const Login = ({ setToken }) => {
@@ -14,7 +13,7 @@ const Login = ({ setToken }) => {
     e.preventDefault();
 
     try {
-      const response = await axios.post(`${backendUrl}/api/user/admin`, {
+      const response = await http.post(`/api/user/admin`, {
         email,
         password,
       });

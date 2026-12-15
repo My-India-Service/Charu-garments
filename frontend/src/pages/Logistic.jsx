@@ -1,7 +1,6 @@
-import axios from "axios";
-import { useContext, useEffect, useMemo, useState } from "react";
+import http from "../api/http";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { ShopContext } from "../context/ShopContext";
 
 const inputClass =
   "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-400";
@@ -21,7 +20,6 @@ const rowKey = (row) => `${row.orderId}-${row.shipment?.sellerId || "charu"}`;
 const moving = ["Shipped", "Out for delivery", "Delivered", "Cancelled"];
 
 const Logistic = () => {
-  const { backendUrl } = useContext(ShopContext);
   const [token, setToken] = useState(() => localStorage.getItem("logisticToken") || "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,9 +58,9 @@ const Logistic = () => {
   const load = async () => {
     try {
       const [tracking, riderList, settings] = await Promise.all([
-        axios.get(backendUrl + "/api/order/tracking", auth),
-        axios.post(backendUrl + "/api/rider/list", {}, auth),
-        axios.get(backendUrl + "/api/delivery/admin", auth),
+        http.get("/api/order/tracking", auth),
+        http.post("/api/rider/list", {}, auth),
+        http.get("/api/delivery/admin", auth),
       ]);
       if (!tracking.data.success) throw new Error(tracking.data.message);
       if (!riderList.data.success) throw new Error(riderList.data.message);
@@ -97,7 +95,7 @@ const Logistic = () => {
     event.preventDefault();
     setSigningIn(true);
     try {
-      const response = await axios.post(backendUrl + "/api/user/admin", { email, password });
+      const response = await http.post("/api/user/admin", { email, password });
       if (!response.data.success) {
         toast.error(response.data.message || "Invalid credentials");
         return;
@@ -114,7 +112,7 @@ const Logistic = () => {
   const run = async (key, url, body) => {
     setBusy(key);
     try {
-      const response = await axios.post(backendUrl + url, body, auth);
+      const response = await http.post(url, body, auth);
       if (!response.data.success) throw new Error(response.data.message);
       toast.success(response.data.message);
       await load();

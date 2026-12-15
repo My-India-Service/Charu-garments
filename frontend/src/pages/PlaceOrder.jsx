@@ -5,7 +5,7 @@ import { assets } from "../assets/assets";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { toast } from "react-hot-toast";
-import axios from "axios";
+import http from "../api/http";
 import { parseVariant } from "../utils/variant";
 
 // ✅ Defined OUTSIDE PlaceOrder — prevents remount on every render
@@ -78,8 +78,8 @@ const PlaceOrder = () => {
 
   useEffect(() => {
     if (!token) return;
-    axios
-      .get(backendUrl + "/api/user/wallet", { headers: { token } })
+    http
+      .get("/api/user/wallet", { headers: { token } })
       .then((response) => {
         if (response.data.success) setWalletBalance(response.data.balance || 0);
       })
@@ -97,8 +97,8 @@ const PlaceOrder = () => {
     }
     let cancelled = false;
     const timer = setTimeout(() => {
-      axios
-        .post(backendUrl + "/api/delivery/quote", {
+      http
+        .post("/api/delivery/quote", {
           subtotal: getCartAmount(),
           pincode: formData.zipcode,
           state: formData.state,
@@ -131,7 +131,7 @@ const PlaceOrder = () => {
     }
     setCouponLoading(true);
     try {
-      const response = await axios.post(backendUrl + "/api/coupon/check", {
+      const response = await http.post("/api/coupon/check", {
         code,
         subtotal: getCartAmount(),
       });
@@ -159,8 +159,8 @@ const PlaceOrder = () => {
     }
     setReferralLoading(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/referral/check",
+      const response = await http.post(
+        "/api/referral/check",
         { code, subtotal: getCartAmount() },
         { headers: { token } },
       );
@@ -203,28 +203,63 @@ const PlaceOrder = () => {
   const walletApplied = useWallet ? Math.min(walletBalance, orderTotal) : 0;
   const payableNow = Math.max(orderTotal - walletApplied, 0);
 
-  const initPay = (order, userId) => {
+  const initPay = (order) => {
+    const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    if (!key) {
+      toast.error("Razorpay key is not configured");
+      return;
+    }
+    if (!window.Razorpay) {
+      toast.error("Razorpay checkout failed to load. Refresh and try again.");
+      return;
+    }
+
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      key,
       amount: order.amount,
       currency: order.currency,
+      name: "Charu Garments",
+      description: "Order payment",
       order_id: order.id,
       handler: async (response) => {
-        const verifyResponse = await axios.post(
-          backendUrl + "/api/order/verifyRazorpay",
-          {
-            razorpay_order_id: response.razorpay_order_id,
-            userId,
-          },
-          { headers: { token } },
-        );
-        if (verifyResponse.data.success) {
-          setCartItems({});
-          navigate("/orders");
+        try {
+          const verifyResponse = await http.post(
+            "/api/order/verifyRazorpay",
+            {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            },
+            { headers: { token } },
+          );
+          if (verifyResponse.data.success) {
+            toast.success("Payment successful");
+            setCartItems({});
+            navigate("/orders");
+          } else {
+            toast.error(verifyResponse.data.message || "Payment verification failed");
+          }
+        } catch (error) {
+          toast.error(
+            error.response?.data?.message || error.message || "Payment verification failed",
+          );
         }
       },
+      modal: {
+        ondismiss: () => {
+          toast.error("Payment cancelled");
+        },
+      },
     };
+
     const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", (event) => {
+      const reason =
+        event?.error?.description ||
+        event?.error?.reason ||
+        "Payment failed. Please try again.";
+      toast.error(reason);
+    });
     rzp.open();
   };
 
@@ -303,8 +338,8 @@ const PlaceOrder = () => {
 
       switch (method) {
         case "cod": {
-          const response = await axios.post(
-            backendUrl + "/api/order/place",
+          const response = await http.post(
+            "/api/order/place",
             orderData,
             { headers: { token } },
           );
@@ -318,8 +353,8 @@ const PlaceOrder = () => {
         }
 
         case "stripe": {
-          const responseStripe = await axios.post(
-            backendUrl + "/api/order/stripe",
+          const responseStripe = await http.post(
+            "/api/order/stripe",
             orderData,
             { headers: { token } },
           );
@@ -338,8 +373,8 @@ const PlaceOrder = () => {
         }
 
         case "razorpay": {
-          const responseRazorpay = await axios.post(
-            backendUrl + "/api/order/razorpay",
+          const responseRazorpay = await http.post(
+            "/api/order/razorpay",
             orderData,
             { headers: { token } },
           );

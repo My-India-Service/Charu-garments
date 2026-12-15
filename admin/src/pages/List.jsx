@@ -1,6 +1,5 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
-import { backendUrl } from "../App";
 import { toast } from "react-hot-toast";
 import EditProductModal from "../components/EditProductModal"
 
@@ -13,7 +12,7 @@ const List = ({ token }) => {
 
   const fetchList = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/product/admin-list", {
+      const response = await http.get("/api/product/admin-list", {
         headers: { token },
       });
       if (response.data.success) {
@@ -34,8 +33,8 @@ const List = ({ token }) => {
   // ── Delete ─────────────────────────────────────────────────────────────────
   const removeProduct = async (id) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/product/remove",
+      const response = await http.post(
+        "/api/product/remove",
         { id },
         { headers: { token } },
       );
@@ -59,8 +58,8 @@ const List = ({ token }) => {
 
   const toggleActive = async (product) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/product/status",
+      const response = await http.post(
+        "/api/product/status",
         { id: product._id, active: product.active === false },
         { headers: { token } },
       );
@@ -78,8 +77,8 @@ const List = ({ token }) => {
 
   const toggleBestseller = async (product) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/product/bestseller",
+      const response = await http.post(
+        "/api/product/bestseller",
         { id: product._id },
         { headers: { token } },
       );
@@ -97,8 +96,8 @@ const List = ({ token }) => {
 
   const toggleNewArrival = async (product) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/product/new-arrival",
+      const response = await http.post(
+        "/api/product/new-arrival",
         { id: product._id },
         { headers: { token } },
       );

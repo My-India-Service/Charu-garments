@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import Title from "../components/Title";
 import SellerProductForm from "./SellerProductForm";
@@ -47,7 +47,7 @@ const Seller = () => {
   const [trackingDraft, setTrackingDraft] = useState({});
 
   const loadShop = async () => {
-    const response = await axios.get(backendUrl + "/api/seller/me", { headers: { token } });
+    const response = await http.get("/api/seller/me", { headers: { token } });
     if (response.data.success) {
       const next = response.data.shop;
       setShop(next);
@@ -69,8 +69,8 @@ const Seller = () => {
 
   const loadDesk = async () => {
     const [productRes, orderRes] = await Promise.all([
-      axios.get(backendUrl + "/api/seller/products", { headers: { token } }),
-      axios.get(backendUrl + "/api/seller/orders", { headers: { token } }),
+      http.get("/api/seller/products", { headers: { token } }),
+      http.get("/api/seller/orders", { headers: { token } }),
     ]);
     if (productRes.data.success) setProducts(productRes.data.products || []);
     if (orderRes.data.success) setOrders(orderRes.data.orders || []);
@@ -91,7 +91,7 @@ const Seller = () => {
     event.preventDefault();
     setSending(true);
     try {
-      const response = await axios.post(backendUrl + "/api/seller/apply", form, {
+      const response = await http.post("/api/seller/apply", form, {
         headers: { token },
       });
       if (response.data.success) {
@@ -111,7 +111,7 @@ const Seller = () => {
     event.preventDefault();
     setSavingShop(true);
     try {
-      const response = await axios.post(backendUrl + "/api/seller/shop", shopForm, {
+      const response = await http.post("/api/seller/shop", shopForm, {
         headers: { token },
       });
       if (response.data.success) {
@@ -132,7 +132,7 @@ const Seller = () => {
     event.preventDefault();
     setSavingShipping(true);
     try {
-      const response = await axios.post(backendUrl + "/api/seller/shipping", shipping, {
+      const response = await http.post("/api/seller/shipping", shipping, {
         headers: { token },
       });
       if (response.data.success) {
@@ -152,8 +152,8 @@ const Seller = () => {
     const draft = trackingDraft[order._id] || {};
     setBusyId(order._id + status);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/seller/order-status",
+      const response = await http.post(
+        "/api/seller/order-status",
         {
           orderId: order._id,
           status,
@@ -180,8 +180,8 @@ const Seller = () => {
     if (!window.confirm(`Remove “${product.name}” from your shop?`)) return;
     setBusyId(product._id);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/seller/product/remove",
+      const response = await http.post(
+        "/api/seller/product/remove",
         { id: product._id },
         { headers: { token } },
       );
@@ -202,8 +202,8 @@ const Seller = () => {
   const toggleProduct = async (product) => {
     setBusyId(product._id);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/seller/product/status",
+      const response = await http.post(
+        "/api/seller/product/status",
         { id: product._id, active: product.active === false },
         { headers: { token } },
       );

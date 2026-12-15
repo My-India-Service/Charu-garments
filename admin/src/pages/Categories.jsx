@@ -1,7 +1,6 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl } from "../App";
 import { SIZE_TYPES, sizeTypeLabel } from "../utils/sizes";
 
 const Categories = ({ token }) => {
@@ -13,7 +12,7 @@ const Categories = ({ token }) => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/category/admin", {
+      const response = await http.get("/api/category/admin", {
         headers: { token },
       });
       if (response.data.success) setCategories(response.data.categories);
@@ -31,7 +30,7 @@ const Categories = ({ token }) => {
 
   const post = async (path, body, successText) => {
     try {
-      const response = await axios.post(backendUrl + path, body, {
+      const response = await http.post(path, body, {
         headers: { token },
       });
       if (response.data.success) {
@@ -58,7 +57,7 @@ const Categories = ({ token }) => {
       const body = new FormData();
       body.append("categoryId", categoryId);
       body.append("banner", file);
-      const response = await axios.post(backendUrl + "/api/category/banner", body, {
+      const response = await http.post("/api/category/banner", body, {
         headers: { token },
       });
       if (response.data.success) {
@@ -80,8 +79,8 @@ const Categories = ({ token }) => {
     next.splice(nextIndex, 0, item);
     setCategories(next);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/category/reorder",
+      const response = await http.post(
+        "/api/category/reorder",
         { orderedIds: next.map((category) => category._id) },
         { headers: { token } },
       );

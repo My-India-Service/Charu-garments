@@ -1,8 +1,8 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const STATUS_PILL = {
   "Order Placed": "bg-gray-100 text-gray-600",
@@ -46,7 +46,7 @@ const Dashboard = ({ token }) => {
     const load = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(backendUrl + "/api/dashboard", {
+        const response = await http.get("/api/dashboard", {
           headers: { token },
         });
         if (ignore) return;

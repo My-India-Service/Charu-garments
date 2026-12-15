@@ -1,7 +1,6 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl } from "../App";
 
 const Settings = ({ token }) => {
   const [form, setForm] = useState({
@@ -13,8 +12,8 @@ const Settings = ({ token }) => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/settings")
+    http
+      .get("/api/settings")
       .then((response) => {
         if (response.data.success) {
           const settings = response.data.settings || {};
@@ -38,7 +37,7 @@ const Settings = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(backendUrl + "/api/settings/update", form, {
+      const response = await http.post("/api/settings/update", form, {
         headers: { token },
       });
       if (response.data.success) {

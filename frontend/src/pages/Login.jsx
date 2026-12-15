@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -24,7 +24,7 @@ const Login = () => {
     try {
       setLoading(true);
       if (currentState === "Sign Up") {
-        const response = await axios.post(backendUrl + "/api/user/register", {
+        const response = await http.post("/api/user/register", {
           name,
           email,
           password,
@@ -45,7 +45,7 @@ const Login = () => {
           toast.error(response.data.message);
         }
       } else {
-        const response = await axios.post(backendUrl + "/api/user/login", {
+        const response = await http.post("/api/user/login", {
           email,
           password,
         });
@@ -73,8 +73,8 @@ const Login = () => {
   }, [token]);
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/referral/settings")
+    http
+      .get("/api/referral/settings")
       .then((response) => {
         if (!response.data.success) return;
         setSignupBonus({

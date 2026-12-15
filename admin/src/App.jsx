@@ -24,8 +24,7 @@ import Crm from "./pages/Crm";
 import Leads from "./pages/Leads";
 import Dashboard from "./pages/Dashboard";
 
-export const backendUrl =
-  import.meta.env.VITE_BACKEND_URL || "https://charustore.in";
+export { API_BASE_URL as backendUrl } from "./config/api";
 export const currency = "₹";
 
 const App = () => {

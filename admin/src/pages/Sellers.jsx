@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const Sellers = ({ token }) => {
   const [sellers, setSellers] = useState([]);
@@ -10,7 +10,7 @@ const Sellers = ({ token }) => {
 
   const load = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/seller/admin/list", {
+      const response = await http.get("/api/seller/admin/list", {
         headers: { token },
       });
       if (response.data.success) {
@@ -29,8 +29,8 @@ const Sellers = ({ token }) => {
   }, [token]);
 
   const setStatus = async (userId, sellerStatus) => {
-    const response = await axios.post(
-      backendUrl + "/api/seller/admin/status",
+    const response = await http.post(
+      "/api/seller/admin/status",
       { userId, sellerStatus },
       { headers: { token } },
     );
@@ -41,8 +41,8 @@ const Sellers = ({ token }) => {
   };
 
   const review = async (productId, action) => {
-    const response = await axios.post(
-      backendUrl + "/api/seller/admin/product",
+    const response = await http.post(
+      "/api/seller/admin/product",
       { productId, action },
       { headers: { token } },
     );

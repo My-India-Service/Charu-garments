@@ -1,4 +1,4 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const FILTERS = [
   { key: "all", label: "All" },
@@ -74,7 +74,7 @@ const Inventory = ({ token }) => {
 
   const fetchInventory = async () => {
     try {
-      const response = await axios.get(`${backendUrl}/api/inventory`, {
+      const response = await http.get(`/api/inventory`, {
         headers: { token },
       });
       if (response.data.success) {
@@ -129,8 +129,8 @@ const Inventory = ({ token }) => {
     }
     setSaving(true);
     try {
-      const response = await axios.post(
-        `${backendUrl}/api/inventory/adjust`,
+      const response = await http.post(
+        `/api/inventory/adjust`,
         {
           productId: activeId,
           size: form.size,
@@ -158,8 +158,8 @@ const Inventory = ({ token }) => {
 
   const quickChange = async (product, size, color, direction) => {
     try {
-      const response = await axios.post(
-        `${backendUrl}/api/inventory/adjust`,
+      const response = await http.post(
+        `/api/inventory/adjust`,
         {
           productId: product._id,
           size,
@@ -185,8 +185,8 @@ const Inventory = ({ token }) => {
     const lowStockThreshold = Number(value);
     if (!Number.isFinite(lowStockThreshold) || lowStockThreshold < 0) return;
     try {
-      const response = await axios.post(
-        `${backendUrl}/api/inventory/threshold`,
+      const response = await http.post(
+        `/api/inventory/threshold`,
         { productId, lowStockThreshold },
         { headers: { token } },
       );

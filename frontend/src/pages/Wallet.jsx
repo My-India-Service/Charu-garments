@@ -1,4 +1,4 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { Wallet } from "lucide-react";
@@ -14,8 +14,8 @@ const WalletPage = () => {
       setLoading(false);
       return;
     }
-    axios
-      .get(`${backendUrl}/api/user/wallet`, { headers: { token } })
+    http
+      .get(`/api/user/wallet`, { headers: { token } })
       .then((response) => {
         if (response.data.success) {
           setBalance(response.data.balance || 0);

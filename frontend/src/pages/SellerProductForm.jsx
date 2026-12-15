@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { SIZE_SETS, SIZE_TYPES, detectSizeType, resolveSizeType } from "../utils/sizes";
 
@@ -47,7 +47,7 @@ const SellerProductForm = ({ backendUrl, token, product, onSaved, onCancel }) =>
   const [aiWriting, setAiWriting] = useState(false);
 
   useEffect(() => {
-    axios.get(backendUrl + "/api/category/list").then((response) => {
+    http.get("/api/category/list").then((response) => {
       if (response.data.success) setCategories(response.data.categories || []);
     });
   }, [backendUrl]);
@@ -185,7 +185,7 @@ const SellerProductForm = ({ backendUrl, token, product, onSaved, onCancel }) =>
     setSaving(true);
     try {
       const path = product?._id ? "/api/seller/product/update" : "/api/seller/product/add";
-      const response = await axios.post(backendUrl + path, body, { headers: { token } });
+      const response = await http.post(path, body, { headers: { token } });
       if (response.data.success) {
         toast.success(
           product?._id
@@ -238,8 +238,8 @@ const SellerProductForm = ({ backendUrl, token, product, onSaved, onCancel }) =>
               }
               setAiWriting(true);
               try {
-                const response = await axios.post(
-                  backendUrl + "/api/ai/describe",
+                const response = await http.post(
+                  "/api/ai/describe",
                   { name, category, subCategory, colors },
                   { headers: { token } },
                 );

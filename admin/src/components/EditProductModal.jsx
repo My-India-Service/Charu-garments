@@ -1,6 +1,6 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useRef, useState } from "react";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 import { toast } from "react-hot-toast";
 import ColorFields, { buildStock, stockIsComplete, stockKey, sizeRatesAreValid } from "./ColorFields";
 import SizeRateBox from "./SizeRateBox";
@@ -254,8 +254,8 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
   );
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/category/admin", { headers: { token } })
+    http
+      .get("/api/category/admin", { headers: { token } })
       .then((response) => {
         if (response.data.success) setCategories(response.data.categories || []);
       })
@@ -401,8 +401,8 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
       if (editForm.image3) formData.append("image3", editForm.image3);
       if (editForm.image4) formData.append("image4", editForm.image4);
 
-      const response = await axios.post(
-        backendUrl + "/api/product/update",
+      const response = await http.post(
+        "/api/product/update",
         formData,
         { headers: { token } },
       );

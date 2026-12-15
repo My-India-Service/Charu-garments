@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -15,7 +15,7 @@ const ForgotPassword = () => {
     event.preventDefault();
     try {
       setLoading(true);
-      const response = await axios.post(backendUrl + "/api/user/forgot-password", {
+      const response = await http.post("/api/user/forgot-password", {
         email,
       });
       if (response.data.success) {

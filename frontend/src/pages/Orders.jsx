@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import Title from "../components/Title";
 import ReferralCard from "../components/ReferralCard";
-import axios from "axios";
+import http from "../api/http";
 import toast from "react-hot-toast";
 
 const statusStyles = {
@@ -44,8 +44,8 @@ const Orders = () => {
         return;
       }
 
-      const response = await axios.post(
-        backendUrl + "/api/order/userorders",
+      const response = await http.post(
+        "/api/order/userorders",
         {},
         { headers: { token } },
       );

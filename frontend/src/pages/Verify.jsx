@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 
 const Verify = () => {
@@ -19,8 +19,8 @@ const Verify = () => {
         return null;
       }
 
-      const response = await axios.post(
-        backendUrl + "/api/order/verifyStripe",
+      const response = await http.post(
+        "/api/order/verifyStripe",
         {
           success,
           orderId,

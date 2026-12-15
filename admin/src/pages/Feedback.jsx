@@ -1,7 +1,6 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl } from "../App";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -16,7 +15,7 @@ const Feedback = ({ token }) => {
 
   const load = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/feedback/list", {
+      const response = await http.get("/api/feedback/list", {
         headers: { token },
       });
       if (response.data.success) setRows(response.data.feedback || []);
@@ -39,8 +38,8 @@ const Feedback = ({ token }) => {
 
   const mark = async (id, status) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/feedback/status",
+      const response = await http.post(
+        "/api/feedback/status",
         { id, status },
         { headers: { token } },
       );

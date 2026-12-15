@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import http from "../api/http";
 import { MessageCircle, Send, X, Sparkles } from "lucide-react";
 import { ShopContext } from "../context/ShopContext";
 
@@ -25,7 +25,7 @@ const AiAssistant = () => {
     setMessages((rows) => [...rows, { role: "user", text, products: [] }]);
     setLoading(true);
     try {
-      const response = await axios.post(backendUrl + "/api/ai/assistant", {
+      const response = await http.post("/api/ai/assistant", {
         question: text,
       });
       if (response.data.success) {

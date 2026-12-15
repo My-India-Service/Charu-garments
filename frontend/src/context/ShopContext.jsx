@@ -1,6 +1,7 @@
 import { createContext, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
-import axios from "axios";
+import http from "../api/http";
+import { API_BASE_URL } from "../config/api";
 import { cartOfferPricing } from "../utils/offer";
 import { findStock, variantKey, parseVariant } from "../utils/variant";
 
@@ -68,8 +69,7 @@ const keepCartLines = (primary, extra) => {
 
 const ShopContextProvider = (props) => {
   const currency = "₹";
-  const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || "https://charustore.in";
+  const backendUrl = API_BASE_URL;
   const [search, setSearch] = useState("");
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -158,8 +158,8 @@ const ShopContextProvider = (props) => {
 
     if (token) {
       try {
-        await axios.post(
-          backendUrl + "/api/cart/add",
+        await http.post(
+          "/api/cart/add",
           { itemId, size: key },
           { headers: { token } },
         );
@@ -207,8 +207,8 @@ const ShopContextProvider = (props) => {
 
     if (token) {
       try {
-        await axios.post(
-          backendUrl + "/api/cart/update", // ← fixed: was /api/cart/add
+        await http.post(
+          "/api/cart/update", // ← fixed: was /api/cart/add
           { itemId, size, quantity },
           { headers: { token } },
         );
@@ -240,7 +240,7 @@ const ShopContextProvider = (props) => {
   const getProductsData = async () => {
     setProductsLoading(true);
     try {
-      const response = await axios.get(backendUrl + "/api/product/list", {
+      const response = await http.get("/api/product/list", {
         timeout: 20000,
       });
       if (response.data.success) {
@@ -269,8 +269,8 @@ const ShopContextProvider = (props) => {
     const guest = guestCartSnapshot();
     cartSyncRef.current = (async () => {
       try {
-        const response = await axios.post(
-          backendUrl + "/api/cart/get",
+        const response = await http.post(
+          "/api/cart/get",
           {},
           { headers: { token: userToken } },
         );
@@ -282,8 +282,8 @@ const ShopContextProvider = (props) => {
         cartRef.current = merged;
         setCartItems(merged);
         if (countCart(guest) > 0) {
-          const saved = await axios.post(
-            backendUrl + "/api/cart/replace",
+          const saved = await http.post(
+            "/api/cart/replace",
             { cartData: merged },
             { headers: { token: userToken } },
           );
@@ -311,20 +311,20 @@ const ShopContextProvider = (props) => {
   }, []);
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/delivery/settings")
+    http
+      .get("/api/delivery/settings")
       .then((response) => {
         if (response.data.success) setDeliverySettings(response.data.settings);
       })
       .catch(() => {});
-    axios
-      .get(backendUrl + "/api/settings")
+    http
+      .get("/api/settings")
       .then((response) => {
         if (response.data.success) setSiteSettings(response.data.settings);
       })
       .catch(() => {});
-    axios
-      .get(backendUrl + "/api/category/list")
+    http
+      .get("/api/category/list")
       .then((response) => {
         if (response.data.success) setCategories(response.data.categories || []);
       })
@@ -370,7 +370,7 @@ const ShopContextProvider = (props) => {
       };
       const headers = { "Content-Type": "application/json" };
       if (tokenRef.current) headers.token = tokenRef.current;
-      const url = backendUrl + "/api/lead/sync";
+      const url = "/api/lead/sync";
       if (keepalive) {
         fetch(url, {
           method: "POST",
@@ -380,7 +380,7 @@ const ShopContextProvider = (props) => {
         }).catch(() => {});
         return;
       }
-      axios.post(url, payload, { headers }).catch(() => {});
+      http.post(url, payload, { headers }).catch(() => {});
     };
 
     const timer = setTimeout(() => postLead(false), 800);

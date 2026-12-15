@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -26,7 +26,7 @@ const ResetPassword = () => {
     }
     try {
       setLoading(true);
-      const response = await axios.post(backendUrl + "/api/user/reset-password", {
+      const response = await http.post("/api/user/reset-password", {
         token,
         password,
       });

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { OrderTrackingTimeline } from "./OrderTrackingTimeline";
-import axios from "axios";
+import http from "../api/http";
 import toast from "react-hot-toast";
 import {
   ArrowLeft,
@@ -224,8 +224,8 @@ const OrderDetails = () => {
       }
       if (silent) setRefreshing(true);
 
-      const response = await axios.post(
-        backendUrl + "/api/order/userorders",
+      const response = await http.post(
+        "/api/order/userorders",
         {},
         { headers: { token } },
       );
@@ -256,8 +256,8 @@ const OrderDetails = () => {
   const cancelOrder = async () => {
     try {
       setCancelLoading(true);
-      const response = await axios.post(
-        backendUrl + "/api/order/cancel",
+      const response = await http.post(
+        "/api/order/cancel",
         { orderId },
         { headers: { token } },
       );
@@ -280,8 +280,8 @@ const OrderDetails = () => {
   const submitRequest = async () => {
     try {
       setRequestLoading(true);
-      const response = await axios.post(
-        backendUrl + "/api/return/request",
+      const response = await http.post(
+        "/api/return/request",
         {
           orderId,
           type: requestType,

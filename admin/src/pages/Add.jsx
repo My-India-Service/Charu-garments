@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { assets } from "../assets/assets";
-import axios from "axios";
-import { backendUrl } from "../App";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import ColorFields, { buildStock, stockIsComplete, sizeRatesAreValid } from "../components/ColorFields";
 import SizeRateBox from "../components/SizeRateBox";
@@ -110,8 +109,8 @@ const Add = ({ token }) => {
   }, [subCategory, subSizeType]);
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/category/admin", { headers: { token } })
+    http
+      .get("/api/category/admin", { headers: { token } })
       .then((response) => {
         if (!response.data.success) return;
         const rows = response.data.categories || [];
@@ -243,8 +242,8 @@ const Add = ({ token }) => {
       image3 && formData.append("image3", image3);
       image4 && formData.append("image4", image4);
 
-      const response = await axios.post(
-        backendUrl + "/api/product/add",
+      const response = await http.post(
+        "/api/product/add",
         formData,
         { headers: { token } },
       );
@@ -347,8 +346,8 @@ const Add = ({ token }) => {
                   }
                   setAiWriting(true);
                   try {
-                    const response = await axios.post(
-                      backendUrl + "/api/ai/describe-admin",
+                    const response = await http.post(
+                      "/api/ai/describe-admin",
                       {
                         name,
                         category,

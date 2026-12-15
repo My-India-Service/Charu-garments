@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const filters = [
   { id: "all", label: "All carts" },
@@ -35,7 +35,7 @@ const Leads = ({ token }) => {
     const load = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(backendUrl + "/api/lead/admin", {
+        const response = await http.get("/api/lead/admin", {
           headers: { token },
           params: { kind },
         });

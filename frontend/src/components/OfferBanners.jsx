@@ -1,4 +1,4 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -9,8 +9,8 @@ const OfferBanners = () => {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    axios
-      .get(backendUrl + "/api/banner/list")
+    http
+      .get("/api/banner/list")
       .then((response) => {
         if (response.data.success) setBanners(response.data.banners || []);
       })

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
-import axios from "axios";
-import { backendUrl, currency } from "../App";
+import http from "../api/http";
+import { currency } from "../App";
 import { assets } from "../assets/assets";
 import toast from "react-hot-toast";
 import {
@@ -170,8 +170,8 @@ const Orders = ({ token }) => {
   const fetchAllOrders = async () => {
     if (!token) return null;
     try {
-      const response = await axios.post(
-        backendUrl + "/api/order/list",
+      const response = await http.post(
+        "/api/order/list",
         {},
         { headers: { token } },
       );
@@ -204,8 +204,8 @@ const Orders = ({ token }) => {
       }
 
       try {
-        const response = await axios.patch(
-          `${backendUrl}/api/order/${orderId}/status`,
+        const response = await http.patch(
+          `/api/order/${orderId}/status`,
           { status: "Out for delivery" },
           { headers: { token } },
         );
@@ -228,8 +228,8 @@ const Orders = ({ token }) => {
     }
 
     try {
-      const response = await axios.patch(
-        `${backendUrl}/api/order/${orderId}/status`,
+      const response = await http.patch(
+        `/api/order/${orderId}/status`,
         {
           status: newStatus,
         },
@@ -269,8 +269,8 @@ const Orders = ({ token }) => {
     setOtpError("");
 
     try {
-      const response = await axios.post(
-        `${backendUrl}/api/order/${otpModalOrder._id}/verify-otp`,
+      const response = await http.post(
+        `/api/order/${otpModalOrder._id}/verify-otp`,
         { otp },
         { headers: { token } },
       );
@@ -292,8 +292,8 @@ const Orders = ({ token }) => {
   const handleRefund = async (orderId) => {
     try {
       setRefundLoading((prev) => new Set(prev).add(orderId));
-      const response = await axios.post(
-        backendUrl + "/api/order/refund",
+      const response = await http.post(
+        "/api/order/refund",
         { orderId },
         { headers: { token } },
       );

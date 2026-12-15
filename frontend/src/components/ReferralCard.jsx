@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { ShopContext } from "../context/ShopContext";
 
@@ -10,14 +10,14 @@ const ReferralCard = () => {
 
   useEffect(() => {
     if (!token) return;
-    axios
-      .get(backendUrl + "/api/user/profile", { headers: { token } })
+    http
+      .get("/api/user/profile", { headers: { token } })
       .then((response) => {
         if (response.data.success) setCode(response.data.user.referralCode || "");
       })
       .catch(() => {});
-    axios
-      .get(backendUrl + "/api/referral/settings")
+    http
+      .get("/api/referral/settings")
       .then((response) => {
         if (response.data.success) {
           setBonus({

@@ -1,7 +1,6 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl } from "../App";
 
 const carrierLabel = (carrier) =>
   carrier === "nimbuspost"
@@ -27,7 +26,7 @@ const Tracking = ({ token }) => {
 
   const load = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/order/tracking", {
+      const response = await http.get("/api/order/tracking", {
         headers: { token },
       });
       if (response.data.success) setRows(response.data.rows || []);
@@ -57,8 +56,8 @@ const Tracking = ({ token }) => {
     const key = `${row.orderId}-${row.shipment?.sellerId || "charu"}`;
     setBusy(key);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/order/book",
+      const response = await http.post(
+        "/api/order/book",
         { orderId: row.orderId, sellerId: row.shipment?.sellerId || "" },
         { headers: { token } },
       );

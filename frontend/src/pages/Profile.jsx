@@ -16,11 +16,8 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
-import axios from "axios";
+import http from "../api/http";
 import ReferralCard from "../components/ReferralCard";
-
-const backendUrl =
-  import.meta.env.VITE_BACKEND_URL || "https://charustore.in";
 
 const Field = ({
   label,
@@ -114,7 +111,7 @@ const Profile = () => {
 
     const fetchProfile = async () => {
       try {
-        const res = await axios.get(`${backendUrl}/api/user/profile`, {
+        const res = await http.get(`/api/user/profile`, {
           headers: { token },
         });
         if (res.data.success) {
@@ -147,8 +144,8 @@ const Profile = () => {
     e.preventDefault();
     try {
       setSaveLoading(true);
-      const res = await axios.post(
-        `${backendUrl}/api/user/update-profile`,
+      const res = await http.post(
+        `/api/user/update-profile`,
         { name: form.name, phone: form.phone, location: form.location },
         { headers: { token } },
       );
@@ -177,8 +174,8 @@ const Profile = () => {
     }
     try {
       setLoading(true);
-      const res = await axios.post(
-        `${backendUrl}/api/user/change-password`,
+      const res = await http.post(
+        `/api/user/change-password`,
         { currentPassword: passwords.current, newPassword: passwords.next },
         { headers: { token } },
       );

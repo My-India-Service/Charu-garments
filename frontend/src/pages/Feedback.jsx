@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import axios from "axios";
+import http from "../api/http";
 import { toast } from "react-hot-toast";
 import Title from "../components/Title";
 import { ShopContext } from "../context/ShopContext";
@@ -28,7 +28,7 @@ const Feedback = () => {
     }
     setSending(true);
     try {
-      const response = await axios.post(backendUrl + "/api/feedback/submit", form);
+      const response = await http.post("/api/feedback/submit", form);
       if (response.data.success) {
         toast.success(response.data.message);
         setForm({ name: "", email: "", phone: "", rating: 0, message: "" });

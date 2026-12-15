@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const Offers = ({ token }) => {
   const [banners, setBanners] = useState([]);
@@ -28,8 +28,8 @@ const Offers = ({ token }) => {
   const load = async () => {
     try {
       const [bannerRes, couponRes] = await Promise.all([
-        axios.get(backendUrl + "/api/banner/admin", { headers: { token } }),
-        axios.get(backendUrl + "/api/coupon/admin", { headers: { token } }),
+        http.get("/api/banner/admin", { headers: { token } }),
+        http.get("/api/coupon/admin", { headers: { token } }),
       ]);
       if (bannerRes.data.success) setBanners(bannerRes.data.banners);
       if (couponRes.data.success) setCoupons(couponRes.data.coupons);
@@ -56,7 +56,7 @@ const Offers = ({ token }) => {
       data.append("buttonText", bannerForm.buttonText);
       data.append("link", bannerForm.link);
       data.append("image", bannerForm.image);
-      const response = await axios.post(backendUrl + "/api/banner/add", data, {
+      const response = await http.post("/api/banner/add", data, {
         headers: { token },
       });
       if (response.data.success) {
@@ -82,8 +82,8 @@ const Offers = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/coupon/add",
+      const response = await http.post(
+        "/api/coupon/add",
         couponForm,
         { headers: { token } },
       );
@@ -109,7 +109,7 @@ const Offers = ({ token }) => {
   };
 
   const post = async (url, body) => {
-    const response = await axios.post(backendUrl + url, body, {
+    const response = await http.post(url, body, {
       headers: { token },
     });
     if (response.data.success) {

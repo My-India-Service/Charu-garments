@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const FILTERS = ["All", "Requested", "Approved", "Refunded", "Exchanged", "Rejected"];
 
@@ -23,7 +23,7 @@ const Returns = ({ token }) => {
 
   const fetchRequests = async () => {
     try {
-      const response = await axios.get(`${backendUrl}/api/return/list`, {
+      const response = await http.get(`/api/return/list`, {
         headers: { token },
       });
       if (response.data.success) setRequests(response.data.requests);
@@ -50,8 +50,8 @@ const Returns = ({ token }) => {
   const updateStatus = async (requestId, status) => {
     setSaving(true);
     try {
-      const response = await axios.post(
-        `${backendUrl}/api/return/update`,
+      const response = await http.post(
+        `/api/return/update`,
         { requestId, status, adminNote: note },
         { headers: { token } },
       );

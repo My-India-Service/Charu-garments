@@ -466,8 +466,17 @@ const placeOrderRazorpay = async (req, res) => {
       return res.json({ success: true, paidByWallet: true });
     }
 
+    const amountPaise = Math.round(payable * 100);
+    if (amountPaise < 100) {
+      await releaseHeldOrder(await orderModel.findById(newOrder._id));
+      return res.status(400).json({
+        success: false,
+        message: "Order amount must be at least ₹1.00 (100 paise)",
+      });
+    }
+
     const options = {
-      amount: Math.round(payable * 100), // Ensure integer
+      amount: amountPaise,
       currency: currency.toUpperCase(),
       receipt: newOrder._id.toString(),
     };
@@ -486,9 +495,14 @@ const placeOrderRazorpay = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.json({
+    const message = error.message || "Razorpay order failed";
+    const status =
+      /not configured|authentication|unauthorized|invalid key/i.test(message)
+        ? 401
+        : 500;
+    res.status(status).json({
       success: false,
-      message: error.message,
+      message,
     });
   }
 };
@@ -499,40 +513,66 @@ const verifyRazorpay = async (req, res) => {
       req.body;
     const userId = req.userId;
 
-    // Basic validation
-    if (!razorpay_order_id) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid request" });
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing razorpay_order_id, razorpay_payment_id, or razorpay_signature",
+      });
+    }
+
+    const secret = String(process.env.RAZORPAY_KEY_SECRET || "").trim();
+    if (!secret) {
+      return res.status(401).json({
+        success: false,
+        message: "Razorpay is not configured (RAZORPAY_KEY_SECRET)",
+      });
+    }
+
+    const expected = crypto
+      .createHmac("sha256", secret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    const expectedBuf = Buffer.from(expected, "utf8");
+    const actualBuf = Buffer.from(String(razorpay_signature), "utf8");
+    const signatureOk =
+      expectedBuf.length === actualBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+    if (!signatureOk) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment signature verification failed",
+      });
     }
 
     const orderInfo = await getRazorpay().orders.fetch(razorpay_order_id);
+    const paidOrder = await orderModel.findByIdAndUpdate(
+      orderInfo.receipt,
+      {
+        payment: true,
+        status: "Order Placed",
+      },
+      { new: true },
+    );
 
-    if (orderInfo.status === "paid") {
-      const paidOrder = await orderModel.findByIdAndUpdate(
-        orderInfo.receipt,
-        {
-          payment: true,
-          status: "Order Placed",
-        },
-        { new: true },
-      );
-
-      await userModel.findByIdAndUpdate(userId, { cartData: {} });
-      await recoverBrowseLeads(userId);
-      if (paidOrder) {
-        await rememberReferrer(userId, paidOrder.referrerId);
-        queueMail(async () => {
-          await attachShipments([paidOrder]);
-          await notifyOrderPlaced(paidOrder);
-          await notifyOrderParties(paidOrder);
-        });
-      }
-
-      res.json({ success: true });
-    } else {
-      res.json({ success: false, message: "Payment not completed" });
+    if (!paidOrder) {
+      return res.status(400).json({
+        success: false,
+        message: "Order not found for this payment",
+      });
     }
+
+    await userModel.findByIdAndUpdate(userId, { cartData: {} });
+    await recoverBrowseLeads(userId);
+    await rememberReferrer(userId, paidOrder.referrerId);
+    queueMail(async () => {
+      await attachShipments([paidOrder]);
+      await notifyOrderPlaced(paidOrder);
+      await notifyOrderParties(paidOrder);
+    });
+
+    res.json({ success: true });
   } catch (error) {
     console.error(error);
     res.status(500).json({

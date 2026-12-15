@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const Delivery = ({ token }) => {
   const [settings, setSettings] = useState({
@@ -85,7 +85,7 @@ const Delivery = ({ token }) => {
 
   const load = async () => {
     try {
-      const response = await axios.get(backendUrl + "/api/delivery/admin", {
+      const response = await http.get("/api/delivery/admin", {
         headers: { token },
       });
       if (response.data.success) applySettings(response.data.settings);
@@ -102,8 +102,8 @@ const Delivery = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/settings",
+      const response = await http.post(
+        "/api/delivery/settings",
         {
           defaultCharge: Number(form.defaultCharge),
           freeAbove: Number(form.freeAbove),
@@ -129,8 +129,8 @@ const Delivery = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/carrier",
+      const response = await http.post(
+        "/api/delivery/carrier",
         carrierForm,
         { headers: { token } },
       );
@@ -150,8 +150,8 @@ const Delivery = ({ token }) => {
   const testIthinkConnection = async () => {
     setTesting(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/carrier/test",
+      const response = await http.post(
+        "/api/delivery/carrier/test",
         {
           ithinkAccessToken: carrierForm.ithinkAccessToken,
           ithinkSecret: carrierForm.ithinkSecret,
@@ -179,8 +179,8 @@ const Delivery = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/rule",
+      const response = await http.post(
+        "/api/delivery/rule",
         {
           scope: rule.scope,
           value: rule.value,
@@ -207,8 +207,8 @@ const Delivery = ({ token }) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/fast-rule",
+      const response = await http.post(
+        "/api/delivery/fast-rule",
         { pincode: fastRule.pincode, charge: Number(fastRule.charge) },
         { headers: { token } },
       );
@@ -228,8 +228,8 @@ const Delivery = ({ token }) => {
 
   const removeFastRule = async (id) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/fast-rule/remove",
+      const response = await http.post(
+        "/api/delivery/fast-rule/remove",
         { id },
         { headers: { token } },
       );
@@ -246,8 +246,8 @@ const Delivery = ({ token }) => {
 
   const removeRule = async (id) => {
     try {
-      const response = await axios.post(
-        backendUrl + "/api/delivery/rule/remove",
+      const response = await http.post(
+        "/api/delivery/rule/remove",
         { id },
         { headers: { token } },
       );

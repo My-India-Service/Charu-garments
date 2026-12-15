@@ -1,7 +1,7 @@
-import axios from "axios";
+import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { backendUrl, currency } from "../App";
+import { currency } from "../App";
 
 const filters = [
   { id: "all", label: "All" },
@@ -47,8 +47,8 @@ const Crm = ({ token }) => {
     try {
       setLoading(true);
       const [summaryRes, listRes] = await Promise.all([
-        axios.get(backendUrl + "/api/crm/summary", { headers: { token } }),
-        axios.get(backendUrl + "/api/crm/customers", {
+        http.get("/api/crm/summary", { headers: { token } }),
+        http.get("/api/crm/customers", {
           headers: { token },
           params: { q: query, filter },
         }),
@@ -74,7 +74,7 @@ const Crm = ({ token }) => {
     setSelectedId(id);
     setDetailLoading(true);
     try {
-      const response = await axios.get(backendUrl + `/api/crm/customers/${id}`, {
+      const response = await http.get(`/api/crm/customers/${id}`, {
         headers: { token },
       });
       if (response.data.success) setDetail(response.data);
