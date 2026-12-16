@@ -17,7 +17,7 @@ const findUserByEmail = (email) => {
 };
 
 const createToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET);
+  return jwt.sign({ id: String(id) }, process.env.JWT_SECRET);
 };
 
 // Route for user login

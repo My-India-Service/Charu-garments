@@ -193,7 +193,13 @@ const attachCoupon = async (order, priced) => {
 const placeOrder = async (req, res) => {
   try {
     const { items, address, useWallet, couponCode, deliverySpeed, referralCode, affiliateCode, fulfillment } = req.body;
-    const userId = req.userId;
+    const userId = String(req.userId || "").trim();
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Not Authorized Login Again",
+      });
+    }
     const priced = await priceCheckout(items, couponCode, address, deliverySpeed, {
       userId,
       referralCode,
@@ -417,7 +423,13 @@ const verifyStripe = async (req, res) => {
 const placeOrderRazorpay = async (req, res) => {
   try {
     const { items, address, useWallet, couponCode, deliverySpeed, referralCode, affiliateCode, fulfillment } = req.body;
-    const userId = req.userId;
+    const userId = String(req.userId || "").trim();
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Not Authorized Login Again",
+      });
+    }
     const priced = await priceCheckout(items, couponCode, address, deliverySpeed, {
       userId,
       referralCode,

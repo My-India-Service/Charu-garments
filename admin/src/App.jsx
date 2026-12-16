@@ -28,14 +28,16 @@ export { API_BASE_URL as backendUrl } from "./config/api";
 export const currency = "₹";
 
 const App = () => {
-  const [token, setToken] = useState(localStorage.getItem("token") || "");
+  // Separate key from the storefront so admin JWT never breaks customer checkout.
+  const [token, setToken] = useState(localStorage.getItem("adminToken") || "");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (token) {
-      localStorage.setItem("token", token);
-    } else {
+      localStorage.setItem("adminToken", token);
       localStorage.removeItem("token");
+    } else {
+      localStorage.removeItem("adminToken");
     }
   }, [token]);
 
