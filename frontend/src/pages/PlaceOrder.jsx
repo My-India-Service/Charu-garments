@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { toast } from "react-hot-toast";
 import http from "../api/http";
+import { isAuthFailureMessage } from "../utils/authToken";
 import { parseVariant } from "../utils/variant";
 
 // ✅ Defined OUTSIDE PlaceOrder — prevents remount on every render
@@ -323,6 +324,11 @@ const PlaceOrder = () => {
     setPlacing(true);
     let keepPlacingForRedirect = false;
 
+    const failAuth = (message) => {
+      toast.error(message || "Please log in again to continue");
+      navigate("/login");
+    };
+
     try {
       let orderItems = [];
 
@@ -367,6 +373,8 @@ const PlaceOrder = () => {
           if (response.data.success) {
             setCartItems({});
             navigate("/orders");
+          } else if (isAuthFailureMessage(response.data.message)) {
+            failAuth(response.data.message);
           } else {
             toast.error(response.data.message);
           }
@@ -389,6 +397,8 @@ const PlaceOrder = () => {
             const { session_url } = responseStripe.data;
             window.location.replace(session_url);
             return;
+          } else if (isAuthFailureMessage(responseStripe.data.message)) {
+            failAuth(responseStripe.data.message);
           } else {
             toast.error(responseStripe.data.message);
           }
@@ -409,6 +419,8 @@ const PlaceOrder = () => {
             }
             initPay(responseRazorpay.data.order);
             return;
+          } else if (isAuthFailureMessage(responseRazorpay.data.message)) {
+            failAuth(responseRazorpay.data.message);
           } else {
             toast.error(responseRazorpay.data.message);
           }
@@ -669,7 +681,7 @@ const PlaceOrder = () => {
               type="button"
               onClick={applyCoupon}
               disabled={couponLoading}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
             >
               {couponLoading && (
                 <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
@@ -709,7 +721,7 @@ const PlaceOrder = () => {
               type="button"
               onClick={applyReferral}
               disabled={referralLoading}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
             >
               {referralLoading && (
                 <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
@@ -809,7 +821,7 @@ const PlaceOrder = () => {
             <button
               type="submit"
               disabled={placing}
-              className="w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
+              className="w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded-lg hover:bg-black hover:scale-[1.015] hover:shadow-lg active:scale-[0.97] active:bg-black transition-all duration-200 shadow-sm disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
             >
               {placing ? (
                 <>

@@ -2,6 +2,7 @@ import { createContext, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import http from "../api/http";
 import { API_BASE_URL } from "../config/api";
+import { readCustomerToken } from "../utils/authToken";
 import { cartOfferPricing } from "../utils/offer";
 import { findStock, variantKey, parseVariant } from "../utils/variant";
 
@@ -75,16 +76,16 @@ const ShopContextProvider = (props) => {
   const [productsLoading, setProductsLoading] = useState(true);
   const [showSearch, setShowSearch] = useState(false);
   const [cartItems, setCartItems] = useState(() =>
-    localStorage.getItem("token") ? {} : readJson(GUEST_CART_KEY, {}),
+    readCustomerToken() ? {} : readJson(GUEST_CART_KEY, {}),
   );
   const [token, setToken] = useState("");
   const cartRef = useRef(cartItems);
   const guestRef = useRef(cartItems);
   const tokenRef = useRef("");
   const cartSyncRef = useRef(null);
-  const cartReadyRef = useRef(!localStorage.getItem("token"));
+  const cartReadyRef = useRef(!readCustomerToken());
 
-  if (!localStorage.getItem("token")) {
+  if (!readCustomerToken()) {
     guestRef.current = cartItems;
   }
   cartRef.current = cartItems;
@@ -340,8 +341,12 @@ const ShopContextProvider = (props) => {
   }, []);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("token");
-    if (!token && savedToken) setToken(savedToken);
+    const savedToken = readCustomerToken();
+    if (savedToken) setToken(savedToken);
+
+    const onAuthCleared = () => setToken("");
+    window.addEventListener("charu:auth-cleared", onAuthCleared);
+    return () => window.removeEventListener("charu:auth-cleared", onAuthCleared);
   }, []);
 
   useEffect(() => {
