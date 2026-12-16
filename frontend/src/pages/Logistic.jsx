@@ -5,6 +5,36 @@ import { toast } from "react-hot-toast";
 const inputClass =
   "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-400";
 
+const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-3 py-2 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+
+const btnPrimaryLg =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+
+const btnSecondary =
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+
+const btnSecondaryLg =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+
+const pillClass = (active) =>
+  `rounded-full px-3 py-1.5 text-sm transition-all duration-200 ${
+    active
+      ? "bg-stone-900 text-white shadow-sm scale-[1.02]"
+      : "bg-white text-stone-600 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100"
+  }`;
+
+const tabClass = (active) =>
+  `rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+    active
+      ? "bg-stone-900 text-white shadow-sm scale-[1.02]"
+      : "bg-stone-100 text-stone-600 hover:bg-stone-200 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-300"
+  }`;
+
+const Spinner = ({ className = "h-3.5 w-3.5 border-white/30 border-t-white" }) => (
+  <span className={`inline-block rounded-full border-2 animate-spin ${className}`} />
+);
+
 const isFleet = (shipment) =>
   shipment?.dispatchMode === "fleet" || shipment?.carrier === "charu_fleet";
 
@@ -179,9 +209,10 @@ const Logistic = () => {
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full rounded-xl bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-60"
+              className={`${btnPrimaryLg} w-full py-3`}
             >
-              {signingIn ? "Signing in..." : "Open logistics"}
+              {signingIn && <Spinner />}
+              {signingIn ? "Signing in…" : "Open logistics"}
             </button>
           </form>
         </div>
@@ -200,7 +231,7 @@ const Logistic = () => {
           <button
             type="button"
             onClick={() => setToken("")}
-            className="rounded-lg border border-stone-200 px-3 py-2 text-sm"
+            className={btnSecondary}
           >
             Sign out
           </button>
@@ -215,9 +246,7 @@ const Logistic = () => {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`rounded-full px-4 py-2 text-sm ${
-                tab === id ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-600"
-              }`}
+              className={tabClass(tab === id)}
             >
               {label}
             </button>
@@ -250,9 +279,10 @@ const Logistic = () => {
               type="button"
               disabled={busy === "zones"}
               onClick={saveZones}
-              className="mt-3 rounded-xl bg-stone-900 px-4 py-2.5 text-sm text-white disabled:opacity-60"
+              className={`mt-3 ${btnPrimaryLg}`}
             >
-              {busy === "zones" ? "Saving..." : "Save zones"}
+              {busy === "zones" && <Spinner />}
+              {busy === "zones" ? "Saving…" : "Save zones"}
             </button>
           </section>
         )}
@@ -307,8 +337,9 @@ const Logistic = () => {
                 <button
                   type="submit"
                   disabled={busy === (riderForm.id || "rider-new")}
-                  className="rounded-xl bg-stone-900 px-4 py-2.5 text-sm text-white disabled:opacity-60"
+                  className={btnPrimaryLg}
                 >
+                  {busy === (riderForm.id || "rider-new") && <Spinner />}
                   {riderForm.id ? "Update rider" : "Add rider"}
                 </button>
                 {riderForm.id && (
@@ -317,7 +348,7 @@ const Logistic = () => {
                     onClick={() =>
                       setRiderForm({ id: "", name: "", phone: "", vehicleNo: "", zones: "", active: true })
                     }
-                    className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm"
+                    className={btnSecondaryLg}
                   >
                     Cancel
                   </button>
@@ -354,16 +385,20 @@ const Logistic = () => {
                           active: rider.active,
                         })
                       }
-                      className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs"
+                      className={btnSecondary}
                     >
                       Edit
                     </button>
                     {rider.active && (
                       <button
                         type="button"
+                        disabled={busy === `off-${rider._id}`}
                         onClick={() => run(`off-${rider._id}`, "/api/rider/deactivate", { id: rider._id })}
-                        className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs"
+                        className={btnSecondary}
                       >
+                        {busy === `off-${rider._id}` && (
+                          <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+                        )}
                         Deactivate
                       </button>
                     )}
@@ -388,9 +423,7 @@ const Logistic = () => {
                   key={id}
                   type="button"
                   onClick={() => setChannel(id)}
-                  className={`rounded-full px-3 py-1.5 text-sm ${
-                    channel === id ? "bg-stone-900 text-white" : "bg-white text-stone-600"
-                  }`}
+                  className={pillClass(channel === id)}
                 >
                   {label}
                 </button>
@@ -465,8 +498,9 @@ const Logistic = () => {
                               riderId: picks[key] || shipment.riderId,
                             })
                           }
-                          className="rounded-lg bg-stone-900 px-3 py-2 text-xs text-white disabled:opacity-60"
+                          className={btnPrimary}
                         >
+                          {busy === key && <Spinner />}
                           Assign
                         </button>
                       </>
@@ -482,8 +516,11 @@ const Logistic = () => {
                             status: "Ready to Dispatch",
                           })
                         }
-                        className="rounded-lg border border-stone-200 px-3 py-2 text-xs"
+                        className={btnSecondary}
                       >
+                        {busy === key && (
+                          <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+                        )}
                         Mark ready
                       </button>
                     )}
@@ -498,8 +535,11 @@ const Logistic = () => {
                             status: "Shipped",
                           })
                         }
-                        className="rounded-lg border border-stone-200 px-3 py-2 text-xs"
+                        className={btnSecondary}
                       >
+                        {busy === key && (
+                          <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+                        )}
                         Picked up
                       </button>
                     )}
@@ -514,8 +554,11 @@ const Logistic = () => {
                             status: "Out for delivery",
                           })
                         }
-                        className="rounded-lg border border-stone-200 px-3 py-2 text-xs"
+                        className={btnSecondary}
                       >
+                        {busy === key && (
+                          <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+                        )}
                         Out for delivery
                       </button>
                     )}
@@ -531,8 +574,9 @@ const Logistic = () => {
                               sellerId: shipment.sellerId || "",
                             })
                           }
-                          className="rounded-lg bg-stone-900 px-3 py-2 text-xs text-white disabled:opacity-60"
+                          className={btnPrimary}
                         >
+                          {busy === key && <Spinner />}
                           Book courier
                         </button>
                       )}
@@ -547,8 +591,11 @@ const Logistic = () => {
                             dispatchMode: fleet ? "3pl" : "fleet",
                           })
                         }
-                        className="rounded-lg border border-stone-200 px-3 py-2 text-xs"
+                        className={btnSecondary}
                       >
+                        {busy === key && (
+                          <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+                        )}
                         {fleet ? "Send with courier" : "Use Charu fleet"}
                       </button>
                     )}
@@ -576,8 +623,9 @@ const Logistic = () => {
                       <button
                         type="submit"
                         disabled={busy === key}
-                        className="rounded-xl bg-stone-900 px-4 text-sm text-white disabled:opacity-60"
+                        className={btnPrimaryLg}
                       >
+                        {busy === key && <Spinner />}
                         Delivered
                       </button>
                     </form>
