@@ -62,6 +62,7 @@ const assignFleetRider = async (req, res) => {
     shipment.riderName = rider.name;
     shipment.riderPhone = rider.phone;
     noteHistory(shipment, `Assigned to ${rider.name}`);
+    order.markModified("shipments");
     await order.save();
     res.json({ success: true, message: `Assigned to ${rider.name}`, shipment });
   } catch (error) {
@@ -91,9 +92,27 @@ const setFleetMode = async (req, res) => {
       shipment.trackingId = "";
       shipment.trackingUrl = "";
       noteHistory(shipment, "Switched to Charu fleet");
+      order.markModified("shipments");
       await order.save();
       return res.json({ success: true, message: "Shipment moved to Charu fleet", shipment });
     }
+
+    // Snapshot fleet state so a failed courier book does not leave the row as 3pl
+    // while Logistics still shows Charu-fleet actions.
+    const previous = {
+      dispatchMode: shipment.dispatchMode,
+      carrier: shipment.carrier,
+      courierName: shipment.courierName,
+      riderId: shipment.riderId,
+      riderName: shipment.riderName,
+      riderPhone: shipment.riderPhone,
+      carrierError: shipment.carrierError,
+      trackingId: shipment.trackingId,
+      trackingUrl: shipment.trackingUrl,
+      awb: shipment.awb,
+      shipmentId: shipment.shipmentId,
+      historyLength: (shipment.history || []).length,
+    };
 
     const settings = await getDeliverySettings();
     const carrier = activeCarrier(settings);
@@ -107,14 +126,33 @@ const setFleetMode = async (req, res) => {
     noteHistory(shipment, `Switched to ${carrierName(carrier)}`);
     const booking = await bookShipment(order, shipment);
     applyBooking(shipment, booking);
-    await order.save();
+
     if (!booking.booked) {
+      shipment.dispatchMode = previous.dispatchMode;
+      shipment.carrier = previous.carrier;
+      shipment.courierName = previous.courierName;
+      shipment.riderId = previous.riderId;
+      shipment.riderName = previous.riderName;
+      shipment.riderPhone = previous.riderPhone;
+      shipment.carrierError = previous.carrierError;
+      shipment.trackingId = previous.trackingId;
+      shipment.trackingUrl = previous.trackingUrl;
+      shipment.awb = previous.awb;
+      shipment.shipmentId = previous.shipmentId;
+      if (Array.isArray(shipment.history) && shipment.history.length > previous.historyLength) {
+        shipment.history = shipment.history.slice(0, previous.historyLength);
+      }
+      order.markModified("shipments");
+      await order.save();
       return res.json({
         success: false,
         message: booking.error || booking.reason || "Courier booking is pending",
         shipment,
       });
     }
+
+    order.markModified("shipments");
+    await order.save();
     res.json({
       success: true,
       message: shipment.awb ? `Booked. AWB ${shipment.awb}` : "Shipment created. AWB is not assigned yet.",
@@ -163,6 +201,7 @@ const setFleetStatus = async (req, res) => {
 
     const previous = order.status;
     syncOrderFromShipments(order);
+    order.markModified("shipments");
     await order.save();
     if (previous !== order.status) queueMail(() => notifyStatusChanged(order));
     res.json({ success: true, message: note, shipment, orderStatus: order.status });
@@ -205,6 +244,7 @@ const deliverFleet = async (req, res) => {
     const previous = order.status;
     syncOrderFromShipments(order);
     if (order.status === "Delivered") order.otpVerified = true;
+    order.markModified("shipments");
     await order.save();
 
     if (order.status === "Delivered" && previous !== "Delivered") {

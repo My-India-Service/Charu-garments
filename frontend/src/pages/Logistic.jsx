@@ -145,12 +145,16 @@ const Logistic = () => {
       const response = await http.post(url, body, auth);
       if (!response.data.success) throw new Error(response.data.message);
       toast.success(response.data.message);
-      await load();
       return true;
     } catch (error) {
       fail(error);
       return false;
     } finally {
+      try {
+        if (localStorage.getItem("logisticToken")) await load();
+      } catch {
+        // keep toast from fail(); list refresh is best-effort
+      }
       setBusy("");
     }
   };
