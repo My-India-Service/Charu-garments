@@ -46,6 +46,8 @@ const PlaceOrder = () => {
   const [deliveryQuote, setDeliveryQuote] = useState(null);
   const [deliverySpeed, setDeliverySpeed] = useState("standard");
   const [fulfillment, setFulfillment] = useState("delivery");
+  const [placing, setPlacing] = useState(false);
+  const [placingLabel, setPlacingLabel] = useState("Processing…");
 
   const {
     backendUrl,
@@ -207,11 +209,13 @@ const PlaceOrder = () => {
     const key = import.meta.env.VITE_RAZORPAY_KEY_ID;
     if (!key) {
       toast.error("Razorpay key is not configured");
-      return;
+      setPlacing(false);
+      return false;
     }
     if (!window.Razorpay) {
       toast.error("Razorpay checkout failed to load. Refresh and try again.");
-      return;
+      setPlacing(false);
+      return false;
     }
 
     const options = {
@@ -222,6 +226,8 @@ const PlaceOrder = () => {
       description: "Order payment",
       order_id: order.id,
       handler: async (response) => {
+        setPlacingLabel("Verifying payment…");
+        setPlacing(true);
         try {
           const verifyResponse = await http.post(
             "/api/order/verifyRazorpay",
@@ -243,10 +249,15 @@ const PlaceOrder = () => {
           toast.error(
             error.response?.data?.message || error.message || "Payment verification failed",
           );
+        } finally {
+          setPlacing(false);
+          setPlacingLabel("Processing…");
         }
       },
       modal: {
         ondismiss: () => {
+          setPlacing(false);
+          setPlacingLabel("Processing…");
           toast.error("Payment cancelled");
         },
       },
@@ -254,6 +265,8 @@ const PlaceOrder = () => {
 
     const rzp = new window.Razorpay(options);
     rzp.on("payment.failed", (event) => {
+      setPlacing(false);
+      setPlacingLabel("Processing…");
       const reason =
         event?.error?.description ||
         event?.error?.reason ||
@@ -261,10 +274,14 @@ const PlaceOrder = () => {
       toast.error(reason);
     });
     rzp.open();
+    setPlacing(false);
+    setPlacingLabel("Processing…");
+    return true;
   };
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
+    if (placing) return;
 
     const requiredFields = pickup
       ? ["firstName", "lastName", "email", "phone"]
@@ -301,6 +318,10 @@ const PlaceOrder = () => {
       toast.error("Your cart is empty");
       return;
     }
+
+    setPlacingLabel("Processing…");
+    setPlacing(true);
+    let keepPlacingForRedirect = false;
 
     try {
       let orderItems = [];
@@ -364,8 +385,10 @@ const PlaceOrder = () => {
               navigate("/orders");
               break;
             }
+            keepPlacingForRedirect = true;
             const { session_url } = responseStripe.data;
             window.location.replace(session_url);
+            return;
           } else {
             toast.error(responseStripe.data.message);
           }
@@ -384,8 +407,8 @@ const PlaceOrder = () => {
               navigate("/orders");
               break;
             }
-            console.log(responseRazorpay.data.order);
             initPay(responseRazorpay.data.order);
+            return;
           } else {
             toast.error(responseRazorpay.data.message);
           }
@@ -398,6 +421,11 @@ const PlaceOrder = () => {
     } catch (error) {
       console.log(error);
       toast.error(error.message);
+    } finally {
+      if (!keepPlacingForRedirect) {
+        setPlacing(false);
+        setPlacingLabel("Processing…");
+      }
     }
   };
 
@@ -641,9 +669,12 @@ const PlaceOrder = () => {
               type="button"
               onClick={applyCoupon}
               disabled={couponLoading}
-              className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              {couponLoading ? "..." : "Apply"}
+              {couponLoading && (
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              )}
+              {couponLoading ? "Applying…" : "Apply"}
             </button>
           )}
         </div>
@@ -678,9 +709,12 @@ const PlaceOrder = () => {
               type="button"
               onClick={applyReferral}
               disabled={referralLoading}
-              className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-gray-900 text-white rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              {referralLoading ? "..." : "Apply"}
+              {referralLoading && (
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              )}
+              {referralLoading ? "Applying…" : "Apply"}
             </button>
           )}
         </div>
@@ -774,23 +808,33 @@ const PlaceOrder = () => {
           <div className="mt-7 mb-2">
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
+              disabled={placing}
+              className="w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              Place Order
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-                />
-              </svg>
+              {placing ? (
+                <>
+                  <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  {placingLabel}
+                </>
+              ) : (
+                <>
+                  Place Order
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+                    />
+                  </svg>
+                </>
+              )}
             </button>
           </div>
         </div>
