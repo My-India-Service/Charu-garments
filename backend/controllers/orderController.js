@@ -262,7 +262,13 @@ const placeOrder = async (req, res) => {
 const placeOrderStripe = async (req, res) => {
   try {
     const { items, address, useWallet, couponCode, deliverySpeed, referralCode, affiliateCode, fulfillment } = req.body;
-    const userId = req.userId;
+    const userId = String(req.userId || "").trim();
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Not Authorized Login Again",
+      });
+    }
     const { origin } = req.headers;
     const priced = await priceCheckout(items, couponCode, address, deliverySpeed, {
       userId,
