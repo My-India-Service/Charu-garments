@@ -66,6 +66,24 @@ const getRazorpay = () => {
   return new Razorpay({ key_id, key_secret });
 };
 
+/** Razorpay SDK often leaves `error.message` empty and puts text in `error.error`. */
+const razorpayErrorMessage = (error) =>
+  String(
+    error?.error?.description ||
+      error?.error?.reason ||
+      error?.description ||
+      error?.message ||
+      "Razorpay order failed",
+  ).trim() || "Razorpay order failed";
+
+const safeReleaseHeldOrder = async (orderId) => {
+  try {
+    await releaseHeldOrder(await orderModel.findById(orderId));
+  } catch (releaseError) {
+    console.error("releaseHeldOrder failed", releaseError);
+  }
+};
+
 // Generate 6-digit OTP
 const generateOtp = () => {
   return crypto.randomInt(100000, 999999).toString();
@@ -468,7 +486,7 @@ const placeOrderRazorpay = async (req, res) => {
       await attachCoupon(newOrder, priced);
       payable = await holdOrder(newOrder, priced.items, useWallet);
     } catch (stockError) {
-      await releaseHeldOrder(await orderModel.findById(newOrder._id));
+      await safeReleaseHeldOrder(newOrder._id);
       throw stockError;
     }
 
@@ -486,10 +504,12 @@ const placeOrderRazorpay = async (req, res) => {
 
     const amountPaise = Math.round(payable * 100);
     if (amountPaise < 100) {
-      await releaseHeldOrder(await orderModel.findById(newOrder._id));
+      await safeReleaseHeldOrder(newOrder._id);
       return res.status(400).json({
         success: false,
-        message: "Order amount must be at least ₹1.00 (100 paise)",
+        message: useWallet
+          ? "After wallet, the remaining amount is under ₹1. Pay fully by wallet, turn wallet off, or leave at least ₹1 for Razorpay."
+          : "Order amount must be at least ₹1.00 (100 paise)",
       });
     }
 
@@ -503,7 +523,11 @@ const placeOrderRazorpay = async (req, res) => {
     try {
       order = await getRazorpay().orders.create(options);
     } catch (gatewayError) {
-      await releaseHeldOrder(await orderModel.findById(newOrder._id));
+      console.error("Razorpay orders.create failed", {
+        statusCode: gatewayError?.statusCode,
+        error: gatewayError?.error,
+      });
+      await safeReleaseHeldOrder(newOrder._id);
       throw gatewayError;
     }
 
@@ -513,7 +537,7 @@ const placeOrderRazorpay = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    const message = error.message || "Razorpay order failed";
+    const message = razorpayErrorMessage(error);
     const status =
       /not configured|authentication|unauthorized|invalid key/i.test(message)
         ? 401
