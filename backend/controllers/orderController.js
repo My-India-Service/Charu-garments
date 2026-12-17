@@ -538,10 +538,13 @@ const placeOrderRazorpay = async (req, res) => {
   } catch (error) {
     console.error(error);
     const message = razorpayErrorMessage(error);
+    // Gateway/key failures must not be 401 — store client treats 401 as customer logout.
     const status =
       /not configured|authentication|unauthorized|invalid key/i.test(message)
-        ? 401
-        : 500;
+        ? 502
+        : /not authorized|login again/i.test(message)
+          ? 401
+          : 500;
     res.status(status).json({
       success: false,
       message,

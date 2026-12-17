@@ -16,9 +16,9 @@ http.interceptors.response.use(
     return response;
   },
   (error) => {
-    const status = error?.response?.status;
     const message = error?.response?.data?.message || error?.message;
-    if (status === 401 || isAuthFailureMessage(message)) {
+    // Only clear customer session on store-auth failures — not Razorpay/gateway 401/502.
+    if (isAuthFailureMessage(message)) {
       clearStoreAuth();
     }
     return Promise.reject(error);
