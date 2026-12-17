@@ -149,7 +149,7 @@ const Affiliates = ({ token }) => {
         />
         <button
           disabled={saving}
-          className="bg-gray-900 text-white text-sm px-5 py-2.5 rounded-lg w-fit disabled:opacity-60"
+          className="btn btn-primary w-fit"
         >
           Add partner
         </button>
@@ -209,14 +209,14 @@ const Affiliates = ({ token }) => {
                     <button
                       type="button"
                       onClick={() => savePartner(partner)}
-                      className="text-xs uppercase tracking-wider border border-gray-200 rounded-lg px-3 py-1.5"
+                      className="btn btn-secondary btn-sm uppercase tracking-wider"
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => markPaid(partner)}
-                      className="text-xs uppercase tracking-wider bg-gray-900 text-white rounded-lg px-3 py-1.5"
+                      className="btn btn-primary btn-sm uppercase tracking-wider"
                     >
                       Mark paid
                     </button>

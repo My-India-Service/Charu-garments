@@ -62,7 +62,7 @@ const AiAssistant = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-4 py-3 text-sm text-white shadow-lg sm:right-5"
+        className="btn btn-pill fixed bottom-5 right-5 z-[60] bg-[#1C1917] px-4 py-3 text-sm text-white shadow-lg hover:bg-black sm:right-5"
         aria-label="Open shopping assistant"
       >
         <MessageCircle size={18} />
@@ -135,7 +135,7 @@ const AiAssistant = () => {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7A3030] text-white disabled:opacity-50"
+              className="btn btn-pill flex h-10 w-10 items-center justify-center bg-[#7A3030] p-0 text-white hover:bg-[#5f2424]"
               aria-label="Send"
             >
               <Send size={16} />

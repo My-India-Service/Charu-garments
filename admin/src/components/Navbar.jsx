@@ -10,7 +10,7 @@ const Navbar = ({ setToken, sidebarOpen, setSidebarOpen }) => {
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           aria-label="Toggle menu"
-          className="md:hidden flex flex-col justify-center items-center w-8 h-8 gap-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+          className="btn btn-ghost md:hidden flex flex-col justify-center items-center w-8 h-8 gap-1.5 p-0"
         >
           <span
             className={`block w-5 h-0.5 bg-gray-600 rounded-full transition-all duration-300 origin-center ${
@@ -39,7 +39,7 @@ const Navbar = ({ setToken, sidebarOpen, setSidebarOpen }) => {
       {/* Right: Logout */}
       <button
         onClick={() => setToken("")}
-        className="bg-slate-800 px-4 py-1.5 text-[12.5px] font-medium text-white rounded-full transition-all duration-200 hover:bg-slate-900 active:scale-95"
+        className="btn btn-primary btn-pill bg-slate-800 px-4 py-1.5 text-[12.5px] hover:bg-slate-900"
       >
         Logout
       </button>

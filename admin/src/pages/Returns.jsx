@@ -93,10 +93,10 @@ const Returns = ({ token }) => {
             key={item}
             type="button"
             onClick={() => setFilter(item)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border ${
+            className={`btn btn-sm btn-pill border ${
               filter === item
-                ? "bg-gray-900 text-white border-gray-900"
-                : "bg-white text-gray-500 border-gray-200"
+                ? "bg-gray-900 text-white border-gray-900 hover:bg-black"
+                : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
             }`}
           >
             {item}
@@ -175,7 +175,7 @@ const Returns = ({ token }) => {
                             type="button"
                             disabled={saving}
                             onClick={() => updateStatus(request._id, "Approved")}
-                            className="px-3 py-2 text-xs font-medium rounded-lg bg-gray-900 text-white"
+                            className="btn btn-primary btn-sm"
                           >
                             Approve
                           </button>
@@ -185,7 +185,7 @@ const Returns = ({ token }) => {
                             type="button"
                             disabled={saving}
                             onClick={() => updateStatus(request._id, "Refunded")}
-                            className="px-3 py-2 text-xs font-medium rounded-lg bg-emerald-700 text-white"
+                            className="btn btn-success"
                           >
                             Add to wallet
                           </button>
@@ -195,7 +195,7 @@ const Returns = ({ token }) => {
                             type="button"
                             disabled={saving}
                             onClick={() => updateStatus(request._id, "Exchanged")}
-                            className="px-3 py-2 text-xs font-medium rounded-lg bg-violet-700 text-white"
+                            className="btn btn-sm rounded-lg bg-violet-700 text-white hover:bg-violet-800 active:scale-[0.98]"
                           >
                             Complete exchange
                           </button>
@@ -204,14 +204,14 @@ const Returns = ({ token }) => {
                           type="button"
                           disabled={saving}
                           onClick={() => updateStatus(request._id, "Rejected")}
-                          className="px-3 py-2 text-xs font-medium rounded-lg border border-red-200 text-red-600"
+                          className="btn btn-danger"
                         >
                           Reject
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveId(null)}
-                          className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-200"
+                          className="btn btn-secondary btn-sm"
                         >
                           Close
                         </button>
@@ -224,7 +224,7 @@ const Returns = ({ token }) => {
                         setActiveId(request._id);
                         setNote(request.adminNote || "");
                       }}
-                      className="text-xs font-medium px-3 py-2 rounded-lg bg-gray-900 text-white"
+                      className="btn btn-primary btn-sm"
                     >
                       Manage
                     </button>

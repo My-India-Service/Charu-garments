@@ -442,10 +442,10 @@ const Orders = ({ token }) => {
               {/* Mobile date filter toggle */}
               <button
                 onClick={() => setShowMobileFilters((v) => !v)}
-                className={`sm:hidden inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`btn sm:hidden rounded-xl border px-3 py-2.5 text-sm ${
                   dateFilter !== "all"
-                    ? "border-slate-700 bg-slate-800 text-white"
-                    : "border-gray-200 bg-white text-slate-600"
+                    ? "border-slate-700 bg-slate-800 text-white hover:bg-slate-900"
+                    : "border-gray-200 bg-white text-slate-600 hover:bg-gray-50"
                 }`}
               >
                 <SlidersHorizontal className="w-4 h-4" />
@@ -503,10 +503,10 @@ const Orders = ({ token }) => {
                   <button
                     key={f.key}
                     onClick={() => setStatusFilter(f.key)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                    className={`btn btn-sm btn-pill shrink-0 border whitespace-nowrap ${
                       isActive
-                        ? "bg-slate-800 border-slate-800 text-white shadow-sm"
-                        : "bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+                        ? "border-slate-800 bg-slate-800 text-white shadow-sm hover:bg-slate-900"
+                        : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                     }`}
                   >
                     {f.label}
@@ -683,7 +683,7 @@ const Orders = ({ token }) => {
                       <button
                         type="button"
                         onClick={() => openDeliveryModal(order)}
-                        className="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-black"
+                        className="btn btn-primary btn-sm shrink-0 rounded-xl"
                       >
                         Enter code
                       </button>
@@ -756,10 +756,10 @@ const Orders = ({ token }) => {
                           <button
                             onClick={() => handleRefund(order._id)}
                             disabled={isRefundProcessing}
-                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                            className={`btn btn-sm rounded-xl border ${
                               isRefundProcessing
-                                ? "border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed"
-                                : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:border-amber-300 cursor-pointer"
+                                ? "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400"
+                                : "cursor-pointer border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300 hover:bg-amber-100"
                             }`}
                           >
                             {isRefundProcessing ? (
@@ -829,7 +829,7 @@ const Orders = ({ token }) => {
             </p>
             <button
               onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors shadow-sm"
+              className="btn btn-secondary btn-sm mt-4 rounded-xl shadow-sm hover:text-slate-800"
             >
               <X className="w-3.5 h-3.5" />
               Clear all filters
@@ -932,14 +932,14 @@ const Orders = ({ token }) => {
               <button
                 onClick={closeOtpModal}
                 disabled={otpSubmitting}
-                className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="btn btn-secondary flex-1 rounded-xl"
               >
                 Cancel
               </button>
               <button
                 onClick={verifyDeliveryOtp}
                 disabled={otpSubmitting || otpInput.length !== 6}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2.5 text-sm font-medium text-white hover:bg-slate-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary flex-1 rounded-xl bg-slate-800 hover:bg-slate-900"
               >
                 {otpSubmitting ? (
                   <>

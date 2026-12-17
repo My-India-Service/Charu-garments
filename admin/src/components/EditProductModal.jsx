@@ -766,14 +766,14 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
           <div className="flex gap-3 w-full sm:w-auto">
             <button
               onClick={onClose}
-              className="flex-1 sm:flex-none px-5 sm:px-6 py-3.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 active:bg-gray-100 transition-all"
+              className="btn btn-secondary flex-1 rounded-2xl px-5 py-3.5 sm:flex-none sm:px-6"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={editLoading}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-not-allowed rounded-2xl transition-all active:scale-[0.985]"
+              className="btn flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.98] sm:flex-none sm:px-6"
             >
               {editLoading ? (
                 <>

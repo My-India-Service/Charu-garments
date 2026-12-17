@@ -399,7 +399,7 @@ const Delivery = ({ token }) => {
             type="button"
             disabled={testing}
             onClick={testIthinkConnection}
-            className="mt-1 w-fit rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 disabled:opacity-60"
+            className="btn btn-secondary mt-1 w-fit"
           >
             {testing ? "Testing..." : "Test iThink connection"}
           </button>
@@ -484,7 +484,7 @@ const Delivery = ({ token }) => {
         <div className="sm:col-span-2">
           <button
             disabled={saving}
-            className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm disabled:opacity-60"
+            className="btn btn-primary"
           >
             {saving ? "Saving..." : "Save shipping service"}
           </button>
@@ -555,7 +555,7 @@ const Delivery = ({ token }) => {
         <div className="sm:col-span-2">
           <button
             disabled={saving}
-            className="bg-gray-900 text-white text-sm px-5 py-2.5 rounded-lg disabled:opacity-60"
+            className="btn btn-primary"
           >
             Save settings
           </button>
@@ -621,7 +621,7 @@ const Delivery = ({ token }) => {
         <div className="lg:col-span-4">
           <button
             disabled={saving}
-            className="bg-gray-900 text-white text-sm px-5 py-2.5 rounded-lg disabled:opacity-60"
+            className="btn btn-primary"
           >
             Add rule
           </button>
@@ -658,7 +658,7 @@ const Delivery = ({ token }) => {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => removeRule(item._id)}
-                    className="text-red-600 hover:underline"
+                    className="btn btn-danger"
                   >
                     Remove
                   </button>
@@ -709,7 +709,7 @@ const Delivery = ({ token }) => {
         <div className="sm:col-span-2">
           <button
             disabled={saving}
-            className="bg-gray-900 text-white text-sm px-5 py-2.5 rounded-lg disabled:opacity-60"
+            className="btn btn-primary"
           >
             Add fast charge
           </button>
@@ -743,7 +743,7 @@ const Delivery = ({ token }) => {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => removeFastRule(item._id)}
-                    className="text-red-600 hover:underline"
+                    className="btn btn-danger"
                   >
                     Remove
                   </button>

@@ -78,12 +78,12 @@ const Sellers = ({ token }) => {
             </div>
             <div className="flex gap-2">
               {seller.sellerStatus !== "approved" && (
-                <button onClick={() => setStatus(seller._id, "approved")} className="rounded-lg bg-slate-900 px-3 py-2 text-xs text-white">
+                <button onClick={() => setStatus(seller._id, "approved")} className="btn btn-primary btn-sm">
                   Approve
                 </button>
               )}
               {seller.sellerStatus !== "blocked" && (
-                <button onClick={() => setStatus(seller._id, "blocked")} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">
+                <button onClick={() => setStatus(seller._id, "blocked")} className="btn btn-danger">
                   Block
                 </button>
               )}
@@ -108,11 +108,11 @@ const Sellers = ({ token }) => {
             </div>
             {(!product.active || product.listingStatus !== "live") && (
               <div className="flex gap-2">
-                <button onClick={() => review(product._id, "approve")} className="rounded-lg bg-slate-900 px-3 py-2 text-xs text-white">
+                <button onClick={() => review(product._id, "approve")} className="btn btn-primary btn-sm">
                   Approve
                 </button>
                 {product.listingStatus !== "rejected" && (
-                  <button onClick={() => review(product._id, "reject")} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">
+                  <button onClick={() => review(product._id, "reject")} className="btn btn-danger">
                     Reject
                   </button>
                 )}

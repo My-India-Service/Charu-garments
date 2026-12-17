@@ -6,28 +6,28 @@ const inputClass =
   "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-400";
 
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-3 py-2 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+  "btn btn-primary btn-sm bg-stone-900 shadow-sm hover:scale-[1.02] hover:shadow-md active:scale-[0.97] disabled:hover:scale-100 disabled:active:scale-100";
 
 const btnPrimaryLg =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-black hover:scale-[1.02] hover:shadow-md active:scale-[0.97] active:bg-black disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+  "btn btn-primary rounded-xl bg-stone-900 px-4 py-2.5 shadow-sm hover:scale-[1.02] hover:shadow-md active:scale-[0.97] disabled:hover:scale-100 disabled:active:scale-100";
 
 const btnSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-700 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+  "btn btn-secondary btn-sm border-stone-200 text-stone-700 hover:border-stone-400 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:hover:scale-100 disabled:active:scale-100";
 
 const btnSecondaryLg =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100";
+  "btn btn-secondary rounded-xl border-stone-200 px-4 py-2.5 text-stone-700 hover:border-stone-400 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100 disabled:hover:scale-100 disabled:active:scale-100";
 
 const pillClass = (active) =>
-  `rounded-full px-3 py-1.5 text-sm transition-all duration-200 ${
+  `btn btn-pill px-3 py-1.5 text-sm ${
     active
-      ? "bg-stone-900 text-white shadow-sm scale-[1.02]"
-      : "bg-white text-stone-600 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100"
+      ? "bg-stone-900 text-white shadow-sm scale-[1.02] hover:bg-black"
+      : "border border-stone-200 bg-white text-stone-600 hover:border-stone-400 hover:bg-stone-50 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-100"
   }`;
 
 const tabClass = (active) =>
-  `rounded-full px-4 py-2 text-sm transition-all duration-200 ${
+  `btn btn-pill px-4 py-2 text-sm ${
     active
-      ? "bg-stone-900 text-white shadow-sm scale-[1.02]"
+      ? "bg-stone-900 text-white shadow-sm scale-[1.02] hover:bg-black"
       : "bg-stone-100 text-stone-600 hover:bg-stone-200 hover:scale-[1.02] active:scale-[0.97] active:bg-stone-300"
   }`;
 

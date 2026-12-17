@@ -51,7 +51,7 @@ const ForgotPassword = () => {
         {sent ? (
           <Link
             to="/login"
-            className="block w-full text-center bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-8 py-4 rounded-lg"
+            className="btn btn-primary block w-full px-8 py-4 text-center text-xs font-semibold uppercase tracking-[0.15em]"
           >
             Back to login
           </Link>
@@ -77,7 +77,7 @@ const ForgotPassword = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-8 py-4 rounded-lg hover:bg-black disabled:opacity-70"
+              className="btn btn-primary w-full px-8 py-4 text-xs font-semibold uppercase tracking-[0.15em]"
             >
               {loading ? "Please wait..." : "Send reset link"}
             </button>

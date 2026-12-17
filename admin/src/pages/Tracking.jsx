@@ -152,7 +152,7 @@ const Tracking = ({ token }) => {
                   type="button"
                   disabled={busy === key}
                   onClick={() => book(row)}
-                  className="mt-3 rounded-lg bg-slate-900 px-3 py-2 text-xs text-white disabled:opacity-60"
+                  className="btn btn-primary btn-sm mt-3"
                 >
                   {busy === key ? "Booking..." : "Book with Charu Store courier"}
                 </button>

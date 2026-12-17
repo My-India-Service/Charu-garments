@@ -121,7 +121,7 @@ const Categories = ({ token }) => {
         />
         <button
           type="submit"
-          className="px-4 py-2.5 text-sm font-medium rounded-lg bg-gray-900 text-white"
+          className="btn btn-primary"
         >
           Add category
         </button>
@@ -143,7 +143,7 @@ const Categories = ({ token }) => {
                       type="button"
                       disabled={index === 0}
                       onClick={() => moveCategory(index, -1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-600 disabled:opacity-30"
+                      className="btn btn-ghost flex h-7 w-7 items-center justify-center border border-gray-200 p-0"
                       aria-label={`Move ${category.name} up`}
                       title="Show earlier in strip"
                     >
@@ -153,7 +153,7 @@ const Categories = ({ token }) => {
                       type="button"
                       disabled={index === categories.length - 1}
                       onClick={() => moveCategory(index, 1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-600 disabled:opacity-30"
+                      className="btn btn-ghost flex h-7 w-7 items-center justify-center border border-gray-200 p-0"
                       aria-label={`Move ${category.name} down`}
                       title="Show later in strip"
                     >
@@ -180,10 +180,10 @@ const Categories = ({ token }) => {
                     onClick={() =>
                       post("/api/category/toggle", { categoryId: category._id })
                     }
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border ${
+                    className={`btn btn-sm border ${
                       category.active
-                        ? "border-gray-200 text-gray-600"
-                        : "border-emerald-200 text-emerald-700"
+                        ? "btn-secondary"
+                        : "border-emerald-200 text-emerald-700 hover:bg-emerald-50 active:scale-[0.98]"
                     }`}
                   >
                     {category.active ? "Disable" : "Enable"}
@@ -193,7 +193,7 @@ const Categories = ({ token }) => {
                     onClick={() =>
                       post("/api/category/remove", { categoryId: category._id })
                     }
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600"
+                    className="btn btn-danger"
                   >
                     Delete
                   </button>
@@ -215,7 +215,7 @@ const Categories = ({ token }) => {
                   <p className="mt-3 text-xs text-gray-400">No banner uploaded yet.</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <label className="cursor-pointer rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white">
+                  <label className="btn btn-primary btn-sm cursor-pointer">
                     {category.banner ? "Change banner" : "Upload banner"}
                     <input
                       type="file"
@@ -236,7 +236,7 @@ const Categories = ({ token }) => {
                           categoryId: category._id,
                         })
                       }
-                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600"
+                      className="btn btn-danger"
                     >
                       Remove banner
                     </button>
@@ -282,7 +282,7 @@ const Categories = ({ token }) => {
                             name: sub.name,
                           })
                         }
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200"
+                        className="btn btn-secondary btn-sm"
                       >
                         {sub.active ? "Disable" : "Enable"}
                       </button>
@@ -294,7 +294,7 @@ const Categories = ({ token }) => {
                             name: sub.name,
                           })
                         }
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600"
+                        className="btn btn-danger"
                       >
                         Delete
                       </button>
@@ -340,7 +340,7 @@ const Categories = ({ token }) => {
                 </select>
                 <button
                   type="submit"
-                  className="px-3 py-2 text-sm font-medium rounded-lg bg-gray-900 text-white"
+                  className="btn btn-primary btn-sm"
                 >
                   Add
                 </button>

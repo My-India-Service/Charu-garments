@@ -374,7 +374,7 @@ const Add = ({ token }) => {
                     setAiWriting(false);
                   }
                 }}
-                className="rounded-full border border-gray-200 px-3 py-1 text-[11px] font-medium text-gray-600 hover:border-gray-400 disabled:opacity-50"
+                className="btn btn-secondary btn-pill px-3 py-1 text-[11px] hover:border-gray-400"
               >
                 {aiWriting ? "Writing..." : "Generate with AI"}
               </button>
@@ -516,10 +516,10 @@ const Add = ({ token }) => {
                 key={item.id}
                 type="button"
                 onClick={() => changeSizeType(item.id)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
+                className={`btn btn-sm btn-pill border ${
                   sizeType === item.id
-                    ? "border-gray-900 bg-gray-900 text-white"
-                    : "border-gray-200 bg-white text-gray-600"
+                    ? "border-gray-900 bg-gray-900 text-white hover:bg-black"
+                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 {item.label}
@@ -536,12 +536,11 @@ const Add = ({ token }) => {
                 key={size}
                 type="button"
                 onClick={() => toggleSize(size)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-all duration-150
-                  ${
+                className={`btn border px-4 py-1.5 text-sm ${
                     sizes.includes(size)
-                      ? "bg-gray-900 text-white border-gray-900 shadow-sm"
-                      : "bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700"
-                  }`}
+                      ? "border-gray-900 bg-gray-900 text-white shadow-sm hover:bg-black"
+                      : "border-gray-200 bg-white text-gray-500 hover:border-gray-400 hover:bg-gray-50 hover:text-gray-700"
+                }`}
               >
                 {size}
               </button>
@@ -632,7 +631,7 @@ const Add = ({ token }) => {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center justify-center gap-2 px-8 py-2.5 bg-gray-900 hover:bg-gray-700 disabled:bg-gray-400 text-white text-sm font-medium rounded-lg transition-colors duration-200 w-full sm:w-auto"
+            className="btn btn-primary w-full gap-2 px-8 py-2.5 sm:w-auto"
           >
             {loading ? (
               <>

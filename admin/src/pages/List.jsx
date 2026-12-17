@@ -158,10 +158,10 @@ const List = ({ token }) => {
               key={key}
               type="button"
               onClick={() => setStatusFilter(key)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium border ${
+              className={`btn btn-sm border ${
                 statusFilter === key
-                  ? "bg-gray-900 text-white border-gray-900"
-                  : "bg-white text-gray-500 border-gray-200"
+                  ? "bg-gray-900 text-white border-gray-900 hover:bg-black"
+                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
               }`}
             >
               {label}
@@ -306,7 +306,7 @@ const List = ({ token }) => {
                 <div className="flex justify-end md:justify-end gap-2 col-span-2 sm:col-span-1">
                   <button
                     onClick={() => toggleActive(item)}
-                    className={`px-2.5 h-9 rounded-lg border text-[11px] font-medium ${
+                    className={`btn h-9 border px-2.5 text-[11px] ${
                       item.active === false
                         ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                         : "border-gray-200 text-gray-500 hover:bg-gray-50"
@@ -318,7 +318,7 @@ const List = ({ token }) => {
                     onClick={() => toggleBestseller(item)}
                     aria-label="Toggle bestseller"
                     title="Bestseller"
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
+                    className={`btn flex h-9 w-9 items-center justify-center border p-0 ${
                       item.bestseller
                         ? "border-amber-200 bg-amber-50 text-amber-600"
                         : "border-gray-200 text-gray-400 hover:bg-gray-50"
@@ -330,7 +330,7 @@ const List = ({ token }) => {
                     onClick={() => toggleNewArrival(item)}
                     aria-label="Toggle new arrival"
                     title="New Arrival"
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold ${
+                    className={`btn flex h-9 w-9 items-center justify-center border p-0 text-xs font-semibold ${
                       item.newArrival
                         ? "border-sky-200 bg-sky-50 text-sky-600"
                         : "border-gray-200 text-gray-400 hover:bg-gray-50"
@@ -341,7 +341,7 @@ const List = ({ token }) => {
                   <button
                     onClick={() => handleEdit(item)}
                     aria-label={`Edit ${item.name}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                    className="btn flex h-9 w-9 items-center justify-center border border-gray-200 p-0 text-gray-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
                   >
                     <svg
                       className="h-4 w-4"
@@ -360,7 +360,7 @@ const List = ({ token }) => {
                   <button
                     onClick={() => setConfirmId(item._id)}
                     aria-label={`Delete ${item.name}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                    className="btn flex h-9 w-9 items-center justify-center border border-gray-200 p-0 text-gray-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                   >
                     <svg
                       className="h-4 w-4"
@@ -432,13 +432,13 @@ const List = ({ token }) => {
             <div className="flex gap-3 mt-1">
               <button
                 onClick={() => setConfirmId(null)}
-                className="flex-1 px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="btn btn-secondary flex-1"
               >
                 Cancel
               </button>
               <button
                 onClick={() => removeProduct(confirmId)}
-                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
+                className="btn flex-1 rounded-lg bg-red-500 px-4 py-2 text-sm text-white hover:bg-red-600 active:scale-[0.98]"
               >
                 Delete
               </button>

@@ -472,7 +472,7 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => setVisible(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#EDE7DF] px-3 py-1.5 text-xs text-[#1C1917]"
+          className="btn btn-sm btn-pill shrink-0 bg-[#EDE7DF] text-[#1C1917] hover:bg-stone-200"
         >
           <LayoutGrid size={12} strokeWidth={1.75} />
           All
@@ -481,10 +481,10 @@ const Navbar = () => {
           <Link
             key={category.name}
             to={shopPath(category.name)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${
+            className={`btn btn-sm btn-pill shrink-0 ${
               activeCategory === category.name
-                ? "bg-[#1C1917] text-white"
-                : "bg-white text-[#3F3832]"
+                ? "bg-[#1C1917] text-white hover:bg-black"
+                : "bg-white text-[#3F3832] hover:bg-stone-100"
             }`}
           >
             {category.name}

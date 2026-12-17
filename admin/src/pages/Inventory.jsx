@@ -275,10 +275,10 @@ const Inventory = ({ token }) => {
               key={item.key}
               type="button"
               onClick={() => setFilter(item.key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              className={`btn btn-sm btn-pill border ${
                 filter === item.key
-                  ? "bg-gray-900 text-white border-gray-900"
-                  : "bg-white text-gray-500 border-gray-200 hover:border-gray-400"
+                  ? "bg-gray-900 text-white border-gray-900 hover:bg-black"
+                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50 hover:border-gray-400"
               }`}
             >
               {item.label}
@@ -374,7 +374,7 @@ const Inventory = ({ token }) => {
                           <button
                             type="button"
                             onClick={() => openAdjust(product)}
-                            className="text-xs font-medium text-gray-700 border border-gray-200 rounded-lg px-3 py-1.5 hover:bg-gray-50"
+                            className="btn btn-secondary btn-sm"
                           >
                             Set stock
                           </button>
@@ -385,7 +385,7 @@ const Inventory = ({ token }) => {
                               aria-label={`Remove one ${label}`}
                               onClick={() => quickChange(product, row.size, row.color, -1)}
                               disabled={qty === 0}
-                              className="h-8 w-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40"
+                              className="btn btn-ghost h-8 w-8 border border-gray-200 p-0"
                             >
                               <Minus size={14} />
                             </button>
@@ -396,7 +396,7 @@ const Inventory = ({ token }) => {
                               type="button"
                               aria-label={`Add one ${label}`}
                               onClick={() => quickChange(product, row.size, row.color, 1)}
-                              className="h-8 w-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50"
+                              className="btn btn-ghost h-8 w-8 border border-gray-200 p-0"
                             >
                               <Plus size={14} />
                             </button>
@@ -426,7 +426,7 @@ const Inventory = ({ token }) => {
                         ? setActiveId(null)
                         : openAdjust(product)
                     }
-                    className="text-xs font-medium px-3 py-2 rounded-lg bg-gray-900 text-white hover:bg-black"
+                    className="btn btn-primary btn-sm"
                   >
                     {activeId === product._id ? "Close" : "Adjust stock"}
                   </button>
@@ -500,7 +500,7 @@ const Inventory = ({ token }) => {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="sm:col-span-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-gray-900 text-white hover:bg-black disabled:opacity-60"
+                      className="btn btn-primary sm:col-span-2"
                     >
                       {saving ? "Saving..." : "Save adjustment"}
                     </button>

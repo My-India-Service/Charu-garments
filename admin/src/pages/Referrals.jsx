@@ -157,7 +157,7 @@ const Referrals = ({ token }) => {
         </label>
         <button
           disabled={saving}
-          className="bg-gray-900 text-white text-sm px-5 py-2.5 rounded-lg w-fit disabled:opacity-60"
+          className="btn btn-primary w-fit"
         >
           Save rules
         </button>

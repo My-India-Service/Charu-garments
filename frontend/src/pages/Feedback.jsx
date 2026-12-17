@@ -132,7 +132,7 @@ const Feedback = () => {
         <button
           type="submit"
           disabled={sending}
-          className="mt-6 w-full rounded-2xl bg-[#1C1917] py-3.5 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#F4F0EA] hover:bg-[#7A3030] disabled:opacity-60"
+          className="btn mt-6 w-full rounded-2xl bg-[#1C1917] py-3.5 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#F4F0EA] hover:bg-[#7A3030]"
         >
           {sending ? "Sending..." : "Send feedback"}
         </button>

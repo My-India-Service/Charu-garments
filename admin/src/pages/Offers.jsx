@@ -172,7 +172,7 @@ const Offers = ({ token }) => {
           />
           <button
             disabled={saving}
-            className="sm:col-span-2 px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-medium"
+            className="btn btn-primary sm:col-span-2"
           >
             Upload banner
           </button>
@@ -199,14 +199,14 @@ const Offers = ({ token }) => {
                 <button
                   type="button"
                   onClick={() => post("/api/banner/toggle", { id: banner._id })}
-                  className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg"
+                  className="btn btn-secondary btn-sm"
                 >
                   {banner.active ? "Hide" : "Show"}
                 </button>
                 <button
                   type="button"
                   onClick={() => post("/api/banner/remove", { id: banner._id })}
-                  className="px-3 py-1.5 text-xs border border-red-200 text-red-600 rounded-lg"
+                  className="btn btn-danger"
                 >
                   Delete
                 </button>
@@ -299,7 +299,7 @@ const Offers = ({ token }) => {
           />
           <button
             disabled={saving}
-            className="sm:col-span-2 px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-medium"
+            className="btn btn-primary sm:col-span-2"
           >
             Create coupon
           </button>
@@ -332,14 +332,14 @@ const Offers = ({ token }) => {
                 <button
                   type="button"
                   onClick={() => post("/api/coupon/toggle", { id: coupon._id })}
-                  className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg"
+                  className="btn btn-secondary btn-sm"
                 >
                   {coupon.active ? "Disable" : "Enable"}
                 </button>
                 <button
                   type="button"
                   onClick={() => post("/api/coupon/remove", { id: coupon._id })}
-                  className="px-3 py-1.5 text-xs border border-red-200 text-red-600 rounded-lg"
+                  className="btn btn-danger"
                 >
                   Delete
                 </button>

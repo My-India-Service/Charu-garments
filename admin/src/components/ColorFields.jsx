@@ -116,8 +116,10 @@ const ColorFields = ({
               key={preset.name}
               type="button"
               onClick={() => (active ? removeColor(preset.name) : addColor(preset))}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs ${
-                active ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-600"
+              className={`btn btn-sm btn-pill border ${
+                active
+                  ? "border-gray-900 bg-gray-900 text-white hover:bg-black"
+                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
               }`}
             >
               <span
@@ -149,7 +151,7 @@ const ColorFields = ({
             addColor({ name, hex });
             setName("");
           }}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium"
+          className="btn btn-secondary btn-sm"
         >
           Add color
         </button>
@@ -170,7 +172,7 @@ const ColorFields = ({
                 <button
                   type="button"
                   onClick={() => removeColor(color.name)}
-                  className="text-xs text-gray-400 hover:text-red-600"
+                  className="btn btn-ghost px-1 py-1 text-xs text-gray-400 hover:text-red-600"
                 >
                   Remove
                 </button>

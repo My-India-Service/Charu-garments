@@ -72,7 +72,7 @@ const Login = ({ setToken }) => {
 
           <button
             type="submit"
-            className="mt-2 w-full rounded-md bg-black px-4 py-2 text-white"
+            className="btn btn-primary mt-2 w-full rounded-md"
           >
             Login
           </button>

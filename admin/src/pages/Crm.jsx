@@ -140,10 +140,10 @@ const Crm = ({ token }) => {
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+              className={`btn btn-sm btn-pill ${
                 filter === item.id
-                  ? "bg-slate-900 text-white"
-                  : "bg-white text-gray-600 border border-gray-200"
+                  ? "bg-slate-900 text-white hover:bg-black"
+                  : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
               }`}
             >
               {item.label}

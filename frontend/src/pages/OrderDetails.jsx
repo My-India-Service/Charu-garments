@@ -917,14 +917,14 @@ const OrderDetails = () => {
               <button
                 onClick={() => setRequestOpen(false)}
                 disabled={requestLoading}
-                className="flex-1 rounded-lg border border-gray-200 py-2.5 text-sm font-medium"
+                className="btn btn-secondary flex-1 py-2.5"
               >
                 Cancel
               </button>
               <button
                 onClick={submitRequest}
                 disabled={requestLoading}
-                className="flex-1 rounded-lg bg-gray-900 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+                className="btn btn-primary flex-1 py-2.5"
               >
                 {requestLoading ? "Submitting..." : "Submit"}
               </button>
@@ -955,14 +955,14 @@ const OrderDetails = () => {
                 <button
                   onClick={() => setCancelOpen(false)}
                   disabled={cancelLoading}
-                  className="flex-1 rounded-lg border border-gray-200 py-2.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+                  className="btn btn-secondary flex-1 py-2.5"
                 >
                   Keep Order
                 </button>
                 <button
                   onClick={cancelOrder}
                   disabled={cancelLoading}
-                  className="flex-1 rounded-lg bg-red-500 py-2.5 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-50"
+                  className="btn flex-1 rounded-lg bg-red-500 py-2.5 text-sm text-white hover:bg-red-600 active:scale-[0.98]"
                 >
                   {cancelLoading ? "Cancelling..." : "Cancel Order"}
                 </button>

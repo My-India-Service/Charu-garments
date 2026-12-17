@@ -168,7 +168,7 @@ const Dashboard = ({ token }) => {
         <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:col-span-3">
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
             <p className="text-sm font-semibold text-gray-800">Recent orders</p>
-            <Link to="/orders" className="text-xs font-medium text-gray-500 hover:text-gray-900">
+            <Link to="/orders" className="btn btn-ghost px-2 py-1 text-xs text-gray-500 hover:text-gray-900">
               View all
             </Link>
           </div>
@@ -211,7 +211,7 @@ const Dashboard = ({ token }) => {
           <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-gray-800">Top products</p>
-              <Link to="/list" className="text-xs font-medium text-gray-500 hover:text-gray-900">
+              <Link to="/list" className="btn btn-ghost px-2 py-1 text-xs text-gray-500 hover:text-gray-900">
                 Products
               </Link>
             </div>
@@ -250,16 +250,16 @@ const Dashboard = ({ token }) => {
               )}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              <Link to="/orders" className="rounded-full border border-gray-200 px-3 py-1.5 text-gray-600 hover:bg-gray-50">
+              <Link to="/orders" className="btn btn-secondary btn-sm btn-pill">
                 Orders
               </Link>
-              <Link to="/leads" className="rounded-full border border-gray-200 px-3 py-1.5 text-gray-600 hover:bg-gray-50">
+              <Link to="/leads" className="btn btn-secondary btn-sm btn-pill">
                 Open carts
               </Link>
-              <Link to="/inventory" className="rounded-full border border-gray-200 px-3 py-1.5 text-gray-600 hover:bg-gray-50">
+              <Link to="/inventory" className="btn btn-secondary btn-sm btn-pill">
                 Inventory
               </Link>
-              <Link to="/returns" className="rounded-full border border-gray-200 px-3 py-1.5 text-gray-600 hover:bg-gray-50">
+              <Link to="/returns" className="btn btn-secondary btn-sm btn-pill">
                 Returns
               </Link>
             </div>

@@ -416,7 +416,7 @@ const SellerProductForm = ({ backendUrl, token, product, onSaved, onCancel }) =>
       <button
         type="submit"
         disabled={saving}
-        className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+        className="btn btn-pill bg-[#1C1917] px-5 py-2.5 text-sm text-white hover:bg-black"
       >
         {saving ? "Saving..." : product ? "Save changes" : "Submit for review"}
       </button>

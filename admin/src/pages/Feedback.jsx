@@ -70,10 +70,10 @@ const Feedback = ({ token }) => {
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+              className={`btn btn-sm btn-pill ${
                 filter === item.id
-                  ? "bg-gray-900 text-white"
-                  : "border border-gray-200 bg-white text-gray-600"
+                  ? "bg-gray-900 text-white hover:bg-black"
+                  : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
               }`}
             >
               {item.label}
@@ -148,7 +148,7 @@ const Feedback = ({ token }) => {
               <button
                 type="button"
                 onClick={() => mark(row._id, row.status === "new" ? "read" : "new")}
-                className="mt-3 text-xs font-medium text-gray-600 underline underline-offset-2"
+                className="btn btn-ghost mt-3 text-xs underline underline-offset-2"
               >
                 {row.status === "new" ? "Mark as read" : "Mark as new"}
               </button>

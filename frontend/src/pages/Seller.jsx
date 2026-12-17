@@ -225,7 +225,7 @@ const Seller = () => {
       <div className="mx-auto max-w-lg py-16 text-center">
         <Title text1="BECOME A" text2="SELLER" />
         <p className="mt-4 text-sm text-[#8A8178]">Sign in to open a shop on Charu Garments.</p>
-        <Link to="/login" className="mt-6 inline-block rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white">
+        <Link to="/login" className="btn btn-pill mt-6 bg-[#1C1917] px-5 py-2.5 text-sm text-white hover:bg-black">
           Sign in
         </Link>
       </div>
@@ -278,7 +278,7 @@ const Seller = () => {
                 }
               />
             </label>
-            <button disabled={sending} className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60">
+            <button disabled={sending} className="btn btn-pill bg-[#1C1917] px-5 py-2.5 text-sm text-white hover:bg-black">
               {sending ? "Sending..." : "Apply"}
             </button>
           </form>
@@ -304,8 +304,10 @@ const Seller = () => {
               setAdding(false);
               setEditing(null);
             }}
-            className={`rounded-full px-4 py-2 text-sm capitalize ${
-              tab === item ? "bg-[#1C1917] text-white" : "bg-white"
+            className={`btn btn-pill px-4 py-2 text-sm capitalize ${
+              tab === item
+                ? "bg-[#1C1917] text-white hover:bg-black"
+                : "bg-white hover:bg-stone-100"
             }`}
           >
             {item === "shop" ? "Shop details" : item}
@@ -347,7 +349,7 @@ const Seller = () => {
           </label>
           <button
             disabled={savingShop}
-            className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+            className="btn btn-pill bg-[#1C1917] px-5 py-2.5 text-sm text-white hover:bg-black"
           >
             {savingShop ? "Saving..." : "Save shop details"}
           </button>
@@ -454,7 +456,7 @@ const Seller = () => {
           </div>
           <button
             disabled={savingShipping}
-            className="rounded-full bg-[#1C1917] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+            className="btn btn-pill bg-[#1C1917] px-5 py-2.5 text-sm text-white hover:bg-black"
           >
             {savingShipping ? "Saving..." : "Save shipping"}
           </button>
@@ -467,7 +469,7 @@ const Seller = () => {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="rounded-full bg-[#7A3030] px-4 py-2 text-sm text-white"
+              className="btn btn-pill bg-[#7A3030] px-4 py-2 text-sm text-white hover:bg-[#5f2424]"
             >
               Add product
             </button>
@@ -597,7 +599,7 @@ const Seller = () => {
                         type="button"
                         disabled={busyId === order._id + "Packing"}
                         onClick={() => updateShipment(order, "Packing")}
-                        className="mt-3 rounded-full bg-[#1C1917] px-4 py-2 text-sm text-white disabled:opacity-60"
+                        className="btn btn-pill mt-3 bg-[#1C1917] px-4 py-2 text-sm text-white hover:bg-black"
                       >
                         {busyId === order._id + "Packing" ? "Saving..." : "Mark packing"}
                       </button>
@@ -645,7 +647,7 @@ const Seller = () => {
                           type="button"
                           disabled={busyId === order._id + "Ready to Dispatch"}
                           onClick={() => updateShipment(order, "Ready to Dispatch")}
-                          className="rounded-full bg-[#7A3030] px-4 py-2 text-sm text-white disabled:opacity-60"
+                          className="btn btn-pill bg-[#7A3030] px-4 py-2 text-sm text-white hover:bg-[#5f2424]"
                         >
                           {busyId === order._id + "Ready to Dispatch" ? "Saving..." : "Ready to dispatch"}
                         </button>

@@ -59,7 +59,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           <button
             onClick={onClose}
             aria-label="Close menu"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+            className="btn btn-ghost flex h-8 w-8 items-center justify-center p-0 text-gray-400 hover:text-gray-600"
           >
             <X size={16} strokeWidth={1.75} />
           </button>
