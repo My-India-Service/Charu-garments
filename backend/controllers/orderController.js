@@ -57,9 +57,16 @@ const getStripe = () => {
   return new Stripe(key);
 };
 
+/** cPanel env pastes often wrap values in quotes or leave trailing spaces. */
+const envCredential = (name) =>
+  String(process.env[name] || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .trim();
+
 const getRazorpay = () => {
-  const key_id = String(process.env.RAZORPAY_KEY_ID || "").trim();
-  const key_secret = String(process.env.RAZORPAY_KEY_SECRET || "").trim();
+  const key_id = envCredential("RAZORPAY_KEY_ID");
+  const key_secret = envCredential("RAZORPAY_KEY_SECRET");
   if (!key_id || !key_secret || key_id.startsWith("YOUR_") || key_secret.startsWith("YOUR_")) {
     throw new Error("Razorpay is not configured (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET)");
   }
@@ -67,14 +74,29 @@ const getRazorpay = () => {
 };
 
 /** Razorpay SDK often leaves `error.message` empty and puts text in `error.error`. */
-const razorpayErrorMessage = (error) =>
-  String(
+const razorpayErrorMessage = (error) => {
+  const raw = String(
     error?.error?.description ||
       error?.error?.reason ||
       error?.description ||
       error?.message ||
       "Razorpay order failed",
   ).trim() || "Razorpay order failed";
+
+  if (/access denied/i.test(raw)) {
+    return (
+      "Razorpay Access Denied — live keys are blocked until the account is activated for Live mode. " +
+      "Use a fresh Test Key Id + Secret (rzp_test_…) in SpidyHost env, or finish Razorpay Go Live."
+    );
+  }
+  if (/authentication failed/i.test(raw)) {
+    return (
+      "Razorpay Authentication failed — Key Id and Key Secret do not match (or were regenerated). " +
+      "Copy a fresh matching pair from Dashboard → Settings → API Keys into SpidyHost Node env and restart."
+    );
+  }
+  return raw;
+};
 
 const safeReleaseHeldOrder = async (orderId) => {
   try {
@@ -540,7 +562,9 @@ const placeOrderRazorpay = async (req, res) => {
     const message = razorpayErrorMessage(error);
     // Gateway/key failures must not be 401 — store client treats 401 as customer logout.
     const status =
-      /not configured|authentication|unauthorized|invalid key/i.test(message)
+      /not configured|authentication|unauthorized|invalid key|access denied/i.test(
+        message,
+      )
         ? 502
         : /not authorized|login again/i.test(message)
           ? 401
@@ -565,9 +589,9 @@ const verifyRazorpay = async (req, res) => {
       });
     }
 
-    const secret = String(process.env.RAZORPAY_KEY_SECRET || "").trim();
+    const secret = envCredential("RAZORPAY_KEY_SECRET");
     if (!secret) {
-      return res.status(401).json({
+      return res.status(502).json({
         success: false,
         message: "Razorpay is not configured (RAZORPAY_KEY_SECRET)",
       });

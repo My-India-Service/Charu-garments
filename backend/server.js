@@ -48,10 +48,28 @@ app.use(cors());
 connectCloudinary();
 
 app.get("/api/health", (_req, res) => {
+  const razorpayKeyId = String(process.env.RAZORPAY_KEY_ID || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "");
+  const razorpaySecretSet = Boolean(
+    String(process.env.RAZORPAY_KEY_SECRET || "")
+      .trim()
+      .replace(/^['"]|['"]$/g, ""),
+  );
   res.json({
     status: "ok",
     message: "Charu Garments API is running",
     db: dbStateName[mongoose.connection.readyState] || "unknown",
+    razorpay: {
+      keyIdSet: Boolean(razorpayKeyId),
+      secretSet: razorpaySecretSet,
+      mode: razorpayKeyId.startsWith("rzp_live_")
+        ? "live"
+        : razorpayKeyId.startsWith("rzp_test_")
+          ? "test"
+          : "unknown",
+      keyIdSuffix: razorpayKeyId ? razorpayKeyId.slice(-6) : "",
+    },
   });
 });
 
