@@ -30,7 +30,7 @@ const Navbar = ({ setToken, sidebarOpen, setSidebarOpen }) => {
         </button>
 
         <img
-          className="h-12 w-12 object-contain"
+          className="h-12 w-12 object-contain transition duration-200 hover:scale-105"
           src={assets.logo}
           alt="Charu Garments"
         />

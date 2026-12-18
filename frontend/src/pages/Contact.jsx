@@ -43,7 +43,7 @@ const Contact = () => {
   return (
     <div className="px-4 sm:px-0">
       {/* Header */}
-      <div className="text-2xl text-center pt-8 border-t border-gray-200 mb-10">
+      <div className="text-2xl text-center pt-8 border-t border-[#E6DFD6] mb-10">
         <Title text1={"CONTACT"} text2={"US"} />
 
         <p className="mt-3 text-sm text-gray-500 max-w-xl mx-auto leading-7">
@@ -59,9 +59,9 @@ const Contact = () => {
       {/* Contact Section */}
       <div className="flex flex-col md:flex-row gap-10 lg:gap-16 mb-20 items-stretch">
         {/* Image */}
-        <div className="w-full md:max-w-[450px] flex-shrink-0 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
+        <div className="group w-full md:max-w-[450px] flex-shrink-0 overflow-hidden rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
           <img
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             src={assets.contact_img}
             alt="Charu Garments Contact"
           />
@@ -102,9 +102,9 @@ const Contact = () => {
               {siteSettings.phone ? (
                 <a
                   href={phoneHref}
-                  className="flex items-center gap-3 text-sm text-gray-600 hover:text-black transition"
+                  className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm text-gray-600 transition hover:bg-[#F4F0EA] hover:text-black"
                 >
-                  <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1917] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
                     <Phone className="w-4 h-4 text-white" />
                   </div>
                   {siteSettings.phone}
@@ -114,9 +114,9 @@ const Contact = () => {
               {siteSettings.email ? (
                 <a
                   href={`mailto:${siteSettings.email}`}
-                  className="flex items-center gap-3 text-sm text-gray-600 hover:text-black transition"
+                  className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm text-gray-600 transition hover:bg-[#F4F0EA] hover:text-black"
                 >
-                  <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1917] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
                     <Mail className="w-4 h-4 text-white" />
                   </div>
                   {siteSettings.email}
@@ -128,7 +128,7 @@ const Contact = () => {
                   href={bulkWhatsApp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#1ebe57]"
+                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1ebe57] hover:shadow-md"
                 >
                   Bulk order on WhatsApp
                 </a>
@@ -146,7 +146,7 @@ const Contact = () => {
               {features.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 text-sm text-gray-600"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm text-gray-600 transition hover:bg-[#F4F0EA] hover:text-[#1C1917]"
                 >
                   <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
                     {item.icon}

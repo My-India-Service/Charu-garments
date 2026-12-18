@@ -103,10 +103,10 @@ const Feedback = () => {
                 type="button"
                 onClick={() => setForm((data) => ({ ...data, rating: star }))}
                 aria-label={`${star} star${star === 1 ? "" : "s"}`}
-                className={`h-11 w-11 rounded-full border text-lg ${
+                className={`h-11 w-11 rounded-full border text-lg transition duration-200 hover:-translate-y-0.5 hover:shadow-sm ${
                   form.rating >= star
                     ? "border-[#7A3030] bg-[#7A3030] text-white"
-                    : "border-[#E6DFD6] bg-[#F4F0EA] text-[#8A8178]"
+                    : "border-[#E6DFD6] bg-[#F4F0EA] text-[#8A8178] hover:border-[#7A3030] hover:text-[#7A3030]"
                 }`}
               >
                 ★

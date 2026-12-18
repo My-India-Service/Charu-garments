@@ -270,7 +270,7 @@ const Navbar = () => {
         <Link to="/" className="inline-flex shrink-0 bg-[#F4F0EA]">
           <img
             src={assets.logo}
-            className="h-12 w-12 mix-blend-multiply object-contain sm:h-14 sm:w-14"
+            className="h-12 w-12 mix-blend-multiply object-contain transition duration-200 hover:scale-105 sm:h-14 sm:w-14"
             alt="Charu Garments"
           />
         </Link>
@@ -393,7 +393,7 @@ const Navbar = () => {
             type="button"
             aria-label="Scroll categories left"
             onClick={() => scrollStrip(-1)}
-            className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6DFD6] bg-white text-[#1C1917] shadow-sm"
+            className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6DFD6] bg-white text-[#1C1917] shadow-sm transition hover:scale-105 hover:border-[#1C1917] hover:bg-[#1C1917] hover:text-white"
           >
             ‹
           </button>
@@ -401,7 +401,7 @@ const Navbar = () => {
             type="button"
             aria-label="Scroll categories right"
             onClick={() => scrollStrip(1)}
-            className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6DFD6] bg-white text-[#1C1917] shadow-sm"
+            className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6DFD6] bg-white text-[#1C1917] shadow-sm transition hover:scale-105 hover:border-[#1C1917] hover:bg-[#1C1917] hover:text-white"
           >
             ›
           </button>

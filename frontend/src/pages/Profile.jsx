@@ -227,7 +227,7 @@ const Profile = () => {
         {/* ── Identity block ── */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-5">
           {/* Avatar */}
-          <div className="w-16 h-16 rounded-2xl bg-gray-900 flex items-center justify-center flex-shrink-0">
+          <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl bg-gray-900 shadow-sm transition duration-200 hover:scale-105 hover:shadow-md">
             <span className="text-white text-[15px] font-semibold tracking-wider">
               {initials}
             </span>

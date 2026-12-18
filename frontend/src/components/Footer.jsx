@@ -14,7 +14,7 @@ const Footer = () => {
       <div className="grid grid-cols-2 gap-10 px-4 py-14 sm:grid-cols-[3fr_1fr_1fr] sm:gap-14 sm:px-[5vw] md:px-[7vw] lg:px-[9vw]">
         <div className="col-span-2 sm:col-span-1">
           <Link to="/" className="mb-5 inline-block">
-            <span className="block h-24 w-24 overflow-hidden rounded-full shadow-[0_0_0_2px_#c6a15b] sm:h-28 sm:w-28">
+            <span className="block h-24 w-24 overflow-hidden rounded-full shadow-[0_0_0_2px_#c6a15b] transition duration-300 hover:scale-105 hover:shadow-[0_0_0_3px_#c6a15b] sm:h-28 sm:w-28">
               <img
                 src={assets.logo}
                 alt="Charu Garments"
@@ -49,7 +49,7 @@ const Footer = () => {
               <li key={label}>
                 <Link
                   to={to}
-                  className="text-[13px] text-[#C9C1B8] transition-colors duration-150 hover:text-white"
+                  className="inline-block text-[13px] text-[#C9C1B8] transition-all duration-150 hover:translate-x-0.5 hover:text-white"
                 >
                   {label}
                 </Link>
@@ -74,7 +74,7 @@ const Footer = () => {
               <li>
                 <a
                   href={phoneHref}
-                  className="text-[13px] text-[#C9C1B8] transition-colors duration-150 hover:text-white"
+                  className="inline-block text-[13px] text-[#C9C1B8] transition-all duration-150 hover:translate-x-0.5 hover:text-white"
                 >
                   {siteSettings.phone}
                 </a>
@@ -96,7 +96,7 @@ const Footer = () => {
               <li>
                 <a
                   href={`mailto:${siteSettings.email}`}
-                  className="text-[13px] text-[#C9C1B8] transition-colors duration-150 hover:text-white"
+                  className="inline-block text-[13px] text-[#C9C1B8] transition-all duration-150 hover:translate-x-0.5 hover:text-white"
                 >
                   {siteSettings.email}
                 </a>

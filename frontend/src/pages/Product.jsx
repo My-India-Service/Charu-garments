@@ -428,10 +428,10 @@ const Product = () => {
                         setColor(item.name);
                         setSize("");
                       }}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] transition duration-200 ${
                         active
                           ? "border-gray-900 bg-gray-900 text-white"
-                          : "border-gray-200 bg-white text-gray-700"
+                          : "border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-gray-700 hover:shadow-sm"
                       }`}
                     >
                       <span
@@ -547,7 +547,7 @@ const Product = () => {
             ].map(({ Icon, label }, i) => (
               <div
                 key={i}
-                className="flex flex-col items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 px-2 py-3 text-center"
+                className="flex flex-col items-center gap-1.5 rounded-xl border border-gray-100 bg-gray-50/70 px-2 py-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-[#E6DFD6] hover:bg-white hover:shadow-sm"
               >
                 <Icon size={15} strokeWidth={1.6} className="text-gray-400" />
                 <span className="text-[10.5px] text-gray-500 leading-tight font-medium">

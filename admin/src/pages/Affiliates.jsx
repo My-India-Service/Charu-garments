@@ -108,7 +108,7 @@ const Affiliates = ({ token }) => {
 
       <form
         onSubmit={addPartner}
-        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 gap-3 max-w-3xl"
+        className="grid max-w-3xl gap-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
       >
         <input
           name="name"
@@ -155,7 +155,7 @@ const Affiliates = ({ token }) => {
         </button>
       </form>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <table className="w-full text-sm">
           <thead className="text-left text-gray-500 border-b">
             <tr>
@@ -176,7 +176,7 @@ const Affiliates = ({ token }) => {
               </tr>
             )}
             {affiliates.map((partner) => (
-              <tr key={partner._id} className="border-b border-gray-100">
+              <tr key={partner._id} className="border-b border-gray-100 transition-colors hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <p className="text-gray-800">{partner.name}</p>
                   <p className="text-xs text-gray-400">{partner.code}</p>
@@ -228,7 +228,7 @@ const Affiliates = ({ token }) => {
         </table>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <table className="w-full text-sm">
           <thead className="text-left text-gray-500 border-b">
             <tr>
@@ -247,7 +247,7 @@ const Affiliates = ({ token }) => {
               </tr>
             )}
             {orders.map((order) => (
-              <tr key={order._id} className="border-b border-gray-100">
+              <tr key={order._id} className="border-b border-gray-100 transition-colors hover:bg-gray-50">
                 <td className="px-4 py-3">{order.affiliateCode}</td>
                 <td className="px-4 py-3">{currency}{order.amount}</td>
                 <td className="px-4 py-3">

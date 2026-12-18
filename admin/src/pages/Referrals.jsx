@@ -73,7 +73,7 @@ const Referrals = ({ token }) => {
 
       <form
         onSubmit={onSubmit}
-        className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col gap-4 max-w-xl"
+        className="flex max-w-xl flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md"
       >
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-gray-600">Referrer gets on signup ({currency})</span>
@@ -163,7 +163,7 @@ const Referrals = ({ token }) => {
         </button>
       </form>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <table className="w-full text-sm">
           <thead className="text-left text-gray-500 border-b">
             <tr>
@@ -183,7 +183,7 @@ const Referrals = ({ token }) => {
               </tr>
             )}
             {orders.map((order) => (
-              <tr key={order._id} className="border-b border-gray-100">
+              <tr key={order._id} className="border-b border-gray-100 transition-colors hover:bg-gray-50">
                 <td className="px-4 py-3">{order.referralCode}</td>
                 <td className="px-4 py-3">{order.address?.firstName || "Customer"}</td>
                 <td className="px-4 py-3">{currency}{order.referralDiscount || 0}</td>

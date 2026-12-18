@@ -61,7 +61,7 @@ const NewArrival = () => {
         <div className="mt-10 text-center">
           <Link
             to="/new-arrivals"
-            className="inline-block border border-[#1C1917] px-8 py-2.5 text-xs uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:bg-[#1C1917] hover:text-[#F4F0EA]"
+            className="inline-block border border-[#1C1917] px-8 py-2.5 text-xs uppercase tracking-[0.18em] text-[#1C1917] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1C1917] hover:text-[#F4F0EA] hover:shadow-md"
           >
             View all
           </Link>

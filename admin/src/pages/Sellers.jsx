@@ -2,6 +2,7 @@ import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { currency } from "../App";
+import { PageLoader } from "../components/Loader";
 
 const Sellers = ({ token }) => {
   const [sellers, setSellers] = useState([]);
@@ -52,7 +53,7 @@ const Sellers = ({ token }) => {
     } else toast.error(response.data.message);
   };
 
-  if (loading) return <p className="text-sm text-gray-400">Loading sellers...</p>;
+  if (loading) return <PageLoader label="Loading sellers" />;
 
   return (
     <div className="space-y-8">
@@ -65,7 +66,7 @@ const Sellers = ({ token }) => {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400">Shops</h2>
         {!sellers.length && <p className="text-sm text-gray-400">No shop applications yet.</p>}
         {sellers.map((seller) => (
-          <div key={seller._id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+          <div key={seller._id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div>
               <p className="font-medium text-gray-900">{seller.shopName}</p>
               <p className="text-sm text-gray-500">{seller.name} · {seller.email} · {seller.shopPhone}</p>
@@ -96,7 +97,7 @@ const Sellers = ({ token }) => {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400">Products</h2>
         {!products.length && <p className="text-sm text-gray-400">No seller products yet.</p>}
         {products.map((product) => (
-          <div key={product._id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+          <div key={product._id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center gap-3">
               <img src={product.image?.[0]} alt="" className="h-14 w-12 rounded-lg object-cover" />
               <div>

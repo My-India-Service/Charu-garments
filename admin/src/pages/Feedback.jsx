@@ -1,6 +1,7 @@
 import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
+import { PageLoader } from "../components/Loader";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -84,9 +85,7 @@ const Feedback = ({ token }) => {
       </div>
 
       {loading ? (
-        <div className="rounded-xl border border-gray-200 bg-white py-16 text-center text-sm text-gray-400">
-          Loading feedback...
-        </div>
+        <PageLoader label="Loading feedback" />
       ) : visible.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white py-16 text-center text-sm text-gray-400">
           No feedback yet
@@ -96,7 +95,7 @@ const Feedback = ({ token }) => {
           {visible.map((row) => (
             <article
               key={row._id}
-              className="rounded-xl border border-gray-200 bg-white p-4"
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>

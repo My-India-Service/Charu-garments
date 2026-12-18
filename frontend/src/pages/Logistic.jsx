@@ -3,7 +3,20 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 
 const inputClass =
-  "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-400";
+  "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none transition hover:border-stone-300 focus:border-stone-500 focus:ring-2 focus:ring-stone-900/5";
+
+const statusTone = {
+  "Order Placed": "bg-stone-100 text-stone-600",
+  Packing: "bg-amber-50 text-amber-800",
+  "Ready to Dispatch": "bg-orange-50 text-orange-800",
+  Shipped: "bg-sky-50 text-sky-800",
+  "Out for delivery": "bg-violet-50 text-violet-800",
+  Delivered: "bg-emerald-50 text-emerald-800",
+  Cancelled: "bg-red-50 text-red-700",
+};
+
+const cardClass =
+  "rounded-2xl bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md";
 
 const btnPrimary =
   "btn btn-primary btn-sm bg-stone-900 shadow-sm hover:scale-[1.02] hover:shadow-md active:scale-[0.97] disabled:hover:scale-100 disabled:active:scale-100";
@@ -61,6 +74,8 @@ const Logistic = () => {
   const [pins, setPins] = useState("");
   const [channel, setChannel] = useState("all");
   const [busy, setBusy] = useState("");
+  const [booting, setBooting] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [picks, setPicks] = useState({});
   const [otps, setOtps] = useState({});
   const [riderForm, setRiderForm] = useState({
@@ -85,7 +100,8 @@ const Logistic = () => {
     toast.error(message || "Request failed");
   };
 
-  const load = async () => {
+  const load = async (manual = false) => {
+    if (manual) setRefreshing(true);
     try {
       const [tracking, riderList, settings] = await Promise.all([
         http.get("/api/order/tracking", auth),
@@ -102,11 +118,18 @@ const Logistic = () => {
       setPins((saved.fleetPincodes || []).join("\n"));
     } catch (error) {
       fail(error);
+    } finally {
+      setBooting(false);
+      setRefreshing(false);
     }
   };
 
   useEffect(() => {
-    if (token) load();
+    if (!token) {
+      setBooting(true);
+      return;
+    }
+    load();
   }, [token]);
 
   const shipments = useMemo(() => {
@@ -120,6 +143,19 @@ const Logistic = () => {
       return true;
     });
   }, [rows, channel]);
+
+  const stats = useMemo(() => {
+    const open = rows.filter((row) => {
+      const shipment = row.shipment || {};
+      return shipment.shippingMode !== "own" && !["Delivered", "Cancelled"].includes(shipment.status);
+    });
+    return {
+      open: open.length,
+      fleet: open.filter((row) => isFleet(row.shipment)).length,
+      courier: open.filter((row) => !isFleet(row.shipment)).length,
+      riders: riders.filter((rider) => rider.active).length,
+    };
+  }, [rows, riders]);
 
   const signIn = async (event) => {
     event.preventDefault();
@@ -189,7 +225,7 @@ const Logistic = () => {
           <p className="mt-2 text-sm text-stone-500">
             Riders, local zones, and shipment assignment. This page is separate from the store and the admin dashboard.
           </p>
-          <form onSubmit={signIn} className="mt-8 space-y-3 rounded-2xl bg-white p-5 shadow-sm">
+          <form onSubmit={signIn} className="mt-8 space-y-3 rounded-2xl bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <label className="block text-sm">
               Email
               <input
@@ -226,19 +262,32 @@ const Logistic = () => {
 
   return (
     <div className="min-h-screen bg-stone-100 text-stone-800">
-      <header className="border-b border-stone-200 bg-white">
+      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-stone-400">Charu Store</p>
             <h1 className="text-xl font-semibold text-stone-900">Logistics</h1>
           </div>
-          <button
-            type="button"
-            onClick={() => setToken("")}
-            className={btnSecondary}
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={refreshing || booting}
+              onClick={() => load(true)}
+              className={btnSecondary}
+            >
+              {refreshing && (
+                <Spinner className="h-3.5 w-3.5 border-stone-300 border-t-stone-700" />
+              )}
+              {refreshing ? "Refreshing…" : "Refresh"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setToken("")}
+              className={btnSecondary}
+            >
+              Sign out
+            </button>
+          </div>
         </div>
         <div className="mx-auto flex max-w-5xl gap-2 px-4 pb-3">
           {[
@@ -259,17 +308,53 @@ const Logistic = () => {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-5">
+        {!booting ? (
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ["Open", stats.open],
+              ["Charu fleet", stats.fleet],
+              ["Courier", stats.courier],
+              ["Active riders", stats.riders],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-2xl bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <p className="text-[11px] font-medium uppercase tracking-wide text-stone-400">{label}</p>
+                <p className="mt-1 text-2xl font-semibold text-stone-900">{value}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {booting ? (
+          <div className="space-y-3" role="status">
+            <div className="flex items-center gap-2 text-sm text-stone-500">
+              <Spinner className="h-4 w-4 border-stone-300 border-t-stone-800" />
+              Loading logistics
+            </div>
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="animate-pulse rounded-2xl bg-white p-4 shadow-sm">
+                <div className="h-4 w-40 rounded bg-stone-100" />
+                <div className="mt-3 h-3 w-64 rounded bg-stone-100" />
+                <div className="mt-2 h-3 w-48 rounded bg-stone-100" />
+                <div className="mt-4 h-8 w-28 rounded-lg bg-stone-100" />
+              </div>
+            ))}
+          </div>
+        ) : (
+        <>
         {tab === "zones" && (
-          <section className="rounded-2xl bg-white p-5 shadow-sm">
+          <section className="rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md">
             <h2 className="text-lg font-medium text-stone-900">Local fleet zones</h2>
             <p className="mt-1 text-sm text-stone-500">
               Pincodes in this list default to Charu riders. Every other pincode stays on iThink or the active courier. You can still switch a shipment before pickup.
             </p>
-            <label className="mt-4 flex items-center gap-2 text-sm">
+            <label className="mt-4 flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm transition hover:bg-stone-50">
               <input
                 type="checkbox"
                 checked={fleetEnabled}
                 onChange={(event) => setFleetEnabled(event.target.checked)}
+                className="h-4 w-4 rounded border-stone-300 accent-stone-900"
               />
               Use Charu fleet for these pincodes
             </label>
@@ -293,7 +378,7 @@ const Logistic = () => {
 
         {tab === "riders" && (
           <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-            <form onSubmit={saveRider} className="rounded-2xl bg-white p-5 shadow-sm">
+            <form onSubmit={saveRider} className="rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md">
               <h2 className="text-lg font-medium text-stone-900">
                 {riderForm.id ? "Edit rider" : "Add rider"}
               </h2>
@@ -326,13 +411,14 @@ const Logistic = () => {
                   value={riderForm.zones}
                   onChange={(event) => setRiderForm((form) => ({ ...form, zones: event.target.value }))}
                 />
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm transition hover:bg-stone-50">
                   <input
                     type="checkbox"
                     checked={riderForm.active}
                     onChange={(event) =>
                       setRiderForm((form) => ({ ...form, active: event.target.checked }))
                     }
+                    className="h-4 w-4 rounded border-stone-300 accent-stone-900"
                   />
                   Active
                 </label>
@@ -361,7 +447,7 @@ const Logistic = () => {
             </form>
             <div className="space-y-3">
               {riders.map((rider) => (
-                <article key={rider._id} className="rounded-2xl bg-white p-4 shadow-sm">
+                <article key={rider._id} className={cardClass}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-medium text-stone-900">{rider.name}</p>
@@ -374,7 +460,9 @@ const Logistic = () => {
                         {rider.currentLoad || 0} open {rider.currentLoad === 1 ? "drop" : "drops"}
                       </p>
                     </div>
-                    <p className="text-sm font-medium">{rider.active ? "Active" : "Inactive"}</p>
+                    <p className={`rounded-full px-2.5 py-1 text-xs font-medium ${rider.active ? "bg-emerald-50 text-emerald-800" : "bg-stone-100 text-stone-500"}`}>
+                      {rider.active ? "Active" : "Inactive"}
+                    </p>
                   </div>
                   <div className="mt-3 flex gap-2">
                     <button
@@ -409,7 +497,11 @@ const Logistic = () => {
                   </div>
                 </article>
               ))}
-              {!riders.length && <p className="text-sm text-stone-500">No riders yet.</p>}
+              {!riders.length && (
+                <p className="rounded-2xl bg-white px-4 py-10 text-center text-sm text-stone-500 shadow-sm">
+                  No riders yet. Add the first rider from the form.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -418,11 +510,14 @@ const Logistic = () => {
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {[
-                ["all", "Open"],
-                ["fleet", "Charu fleet"],
-                ["3pl", "Courier"],
-                ["closed", "Done"],
-              ].map(([id, label]) => (
+                ["all", "Open", stats.open],
+                ["fleet", "Charu fleet", stats.fleet],
+                ["3pl", "Courier", stats.courier],
+                ["closed", "Done", rows.filter((row) => {
+                  const shipment = row.shipment || {};
+                  return shipment.shippingMode !== "own" && ["Delivered", "Cancelled"].includes(shipment.status);
+                }).length],
+              ].map(([id, label, count]) => (
                 <button
                   key={id}
                   type="button"
@@ -430,6 +525,9 @@ const Logistic = () => {
                   className={pillClass(channel === id)}
                 >
                   {label}
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${channel === id ? "bg-white/15" : "bg-stone-100 text-stone-500"}`}>
+                    {count}
+                  </span>
                 </button>
               ))}
             </div>
@@ -440,7 +538,7 @@ const Logistic = () => {
               const options = ridersFor(row.pincode);
               const canSwitch = !moving.includes(shipment.status) && !shipment.awb;
               return (
-                <article key={key} className="rounded-2xl bg-white p-4 shadow-sm">
+                <article key={key} className={cardClass}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-medium text-stone-900">{shipment.sellerName || "Store"}</p>
@@ -456,8 +554,10 @@ const Logistic = () => {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-medium text-stone-900">{shipment.status}</p>
-                      <p className="text-xs text-stone-500">{channelLabel(shipment)}</p>
+                      <p className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusTone[shipment.status] || "bg-stone-100 text-stone-600"}`}>
+                        {shipment.status}
+                      </p>
+                      <p className="mt-1 text-xs text-stone-500">{channelLabel(shipment)}</p>
                     </div>
                   </div>
                   {shipment.riderName && (
@@ -478,7 +578,7 @@ const Logistic = () => {
                     {fleet && !moving.includes(shipment.status) && (
                       <>
                         <select
-                          className="rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm"
+                          className="rounded-lg border border-stone-200 bg-white px-2 py-2 text-sm transition hover:border-stone-400 focus:border-stone-500 focus:outline-none"
                           value={picks[key] || shipment.riderId || ""}
                           onChange={(event) =>
                             setPicks((data) => ({ ...data, [key]: event.target.value }))
@@ -638,9 +738,13 @@ const Logistic = () => {
               );
             })}
             {!shipments.length && (
-              <p className="text-sm text-stone-500">No shipments in this view.</p>
+              <p className="rounded-2xl bg-white px-4 py-10 text-center text-sm text-stone-500 shadow-sm">
+                No shipments in this view.
+              </p>
             )}
           </div>
+        )}
+        </>
         )}
       </main>
     </div>

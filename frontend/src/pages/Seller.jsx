@@ -233,7 +233,12 @@ const Seller = () => {
   }
 
   if (!shop) {
-    return <p className="py-16 text-center text-sm text-[#8A8178]">Loading your shop...</p>;
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 py-16">
+        <span className="h-7 w-7 rounded-full border-2 border-[#E6DFD6] border-t-[#7A3030] animate-spin" />
+        <p className="text-sm text-[#8A8178]">Loading your shop</p>
+      </div>
+    );
   }
 
   if (shop.sellerStatus !== "approved") {
@@ -251,7 +256,7 @@ const Seller = () => {
           </p>
         )}
         {shop.sellerStatus === "none" && (
-          <form onSubmit={apply} className="mt-6 space-y-4 rounded-2xl bg-white p-5">
+          <form onSubmit={apply} className="mt-6 space-y-4 rounded-2xl border border-[#E6DFD6] bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
             <p className="text-sm leading-6 text-[#8A8178]">
               Sell on this website. Customers still pay Charu. Your products show “Sold by” your shop name after approval.
             </p>
@@ -304,10 +309,10 @@ const Seller = () => {
               setAdding(false);
               setEditing(null);
             }}
-            className={`btn btn-pill px-4 py-2 text-sm capitalize ${
+            className={`btn btn-pill px-4 py-2 text-sm capitalize transition hover:-translate-y-0.5 ${
               tab === item
                 ? "bg-[#1C1917] text-white hover:bg-black"
-                : "bg-white hover:bg-stone-100"
+                : "bg-white hover:bg-stone-100 hover:shadow-sm"
             }`}
           >
             {item === "shop" ? "Shop details" : item}
@@ -316,7 +321,7 @@ const Seller = () => {
       </div>
 
       {tab === "shop" && (
-        <form onSubmit={saveShop} className="mt-6 max-w-lg space-y-4 rounded-2xl bg-white p-5">
+        <form onSubmit={saveShop} className="mt-6 max-w-lg space-y-4 rounded-2xl border border-[#E6DFD6] bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
           <p className="text-sm leading-6 text-[#8A8178]">
             Update only your store info. Other sellers’ shops stay private.
           </p>
@@ -357,7 +362,7 @@ const Seller = () => {
       )}
 
       {tab === "shipping" && (
-        <form onSubmit={saveShipping} className="mt-6 max-w-lg space-y-4 rounded-2xl bg-white p-5">
+        <form onSubmit={saveShipping} className="mt-6 max-w-lg space-y-4 rounded-2xl border border-[#E6DFD6] bg-white p-5 shadow-sm transition duration-200 hover:shadow-md">
           <p className="text-sm leading-6 text-[#8A8178]">
             New orders use this choice. Orders already placed keep the shipping method they were placed with.
           </p>
@@ -492,7 +497,7 @@ const Seller = () => {
           )}
           <div className="grid gap-3">
             {products.map((item) => (
-              <div key={item._id} className="flex gap-3 rounded-2xl bg-white p-3">
+              <div key={item._id} className="flex gap-3 rounded-2xl border border-[#E6DFD6] bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
                 <img
                   src={item.image?.[0]}
                   alt=""
@@ -556,7 +561,7 @@ const Seller = () => {
             const address = order.address || {};
             const name = [address.firstName, address.lastName].filter(Boolean).join(" ");
             return (
-              <article key={order._id} className="rounded-2xl bg-white p-4">
+              <article key={order._id} className="rounded-2xl border border-[#E6DFD6] bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium">
                     {name || "Customer"} · {address.phone}

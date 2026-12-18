@@ -62,7 +62,7 @@ const AiAssistant = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn btn-pill fixed bottom-5 right-5 z-[60] bg-[#1C1917] px-4 py-3 text-sm text-white shadow-lg hover:bg-black sm:right-5"
+        className="btn btn-pill fixed bottom-5 right-5 z-[60] bg-[#1C1917] px-4 py-3 text-sm text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-xl sm:right-5"
         aria-label="Open shopping assistant"
       >
         <MessageCircle size={18} />

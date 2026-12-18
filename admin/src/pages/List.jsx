@@ -2,9 +2,11 @@ import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import EditProductModal from "../components/EditProductModal"
+import { PageLoader } from "../components/Loader";
 
 const List = ({ token }) => {
   const [list, setList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [confirmId, setConfirmId] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [query, setQuery] = useState("");
@@ -23,6 +25,8 @@ const List = ({ token }) => {
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -146,7 +150,7 @@ const List = ({ token }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search name or category"
-          className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white"
+          className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm transition hover:border-gray-300 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/5"
         />
         <div className="flex gap-2">
           {[
@@ -191,7 +195,9 @@ const List = ({ token }) => {
           </span>
         </div>
 
-        {visible.length === 0 ? (
+        {loading ? (
+          <PageLoader label="Loading products" />
+        ) : visible.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">
             <svg
               className="w-10 h-10 mb-3 text-gray-300"

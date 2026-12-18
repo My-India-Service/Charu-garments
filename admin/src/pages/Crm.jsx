@@ -2,6 +2,7 @@ import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { currency } from "../App";
+import { PageLoader } from "../components/Loader";
 
 const filters = [
   { id: "all", label: "All" },
@@ -117,7 +118,7 @@ const Crm = ({ token }) => {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+            className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
             <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
               {card.label}
@@ -153,14 +154,14 @@ const Crm = ({ token }) => {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.9fr]">
-        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-200 hover:shadow-md">
           <div className="border-b border-gray-100 px-4 py-3">
             <p className="text-sm font-semibold text-gray-800">
               Customers {loading ? "" : `(${customers.length})`}
             </p>
           </div>
           {loading ? (
-            <p className="p-4 text-sm text-gray-400">Loading customers...</p>
+            <PageLoader label="Loading customers" />
           ) : !customers.length ? (
             <p className="p-4 text-sm text-gray-400">No customers found.</p>
           ) : (
@@ -207,7 +208,7 @@ const Crm = ({ token }) => {
           )}
         </section>
 
-        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-200 hover:shadow-md">
           <div className="border-b border-gray-100 px-4 py-3">
             <p className="text-sm font-semibold text-gray-800">Customer detail</p>
           </div>
@@ -216,7 +217,7 @@ const Crm = ({ token }) => {
               Select a customer to see profile, orders, and reorders.
             </p>
           ) : detailLoading ? (
-            <p className="p-4 text-sm text-gray-400">Loading details...</p>
+            <PageLoader label="Loading details" />
           ) : !detail?.customer ? (
             <p className="p-4 text-sm text-gray-400">Customer not found.</p>
           ) : (

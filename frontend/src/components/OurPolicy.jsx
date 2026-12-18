@@ -25,9 +25,9 @@ const OurPolicy = () => {
       {policies.map(({ icon: Icon, title, desc }) => (
         <div
           key={title}
-          className="flex items-start gap-4 rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] px-6 py-7"
+          className="group flex items-start gap-4 rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] px-6 py-7 transition duration-200 hover:-translate-y-1 hover:border-[#1C1917]/20 hover:shadow-md"
         >
-          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#1C1917] text-[#F4F0EA]">
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#1C1917] text-[#F4F0EA] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
             <Icon className="h-5 w-5" strokeWidth={1.75} />
           </span>
           <div>

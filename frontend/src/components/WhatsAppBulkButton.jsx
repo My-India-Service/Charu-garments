@@ -19,7 +19,7 @@ const WhatsAppBulkButton = () => {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-20 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-[#1ebe57] sm:bottom-5 sm:right-44"
+      className="fixed bottom-20 right-5 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-medium text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:bg-[#1ebe57] hover:shadow-xl sm:bottom-5 sm:right-44"
       aria-label="Bulk order inquiry on WhatsApp"
     >
       <WhatsAppIcon />

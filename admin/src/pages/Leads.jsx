@@ -2,6 +2,7 @@ import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { currency } from "../App";
+import { PageLoader } from "../components/Loader";
 
 const filters = [
   { id: "all", label: "All carts" },
@@ -77,7 +78,7 @@ const Leads = ({ token }) => {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <div key={card.label} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
               {card.label}
             </p>
@@ -103,13 +104,15 @@ const Leads = ({ token }) => {
         ))}
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <div className="border-b border-gray-100 px-4 py-3">
           <p className="text-sm font-semibold text-gray-800">
             {loading ? "Loading..." : `${leads.length} carts`}
           </p>
         </div>
-        {!loading && leads.length === 0 ? (
+        {loading ? (
+          <PageLoader label="Loading carts" />
+        ) : leads.length === 0 ? (
           <p className="px-4 py-10 text-sm text-gray-500">
             Abhi kisi ke cart mein product nahi pada.
           </p>
@@ -125,7 +128,7 @@ const Leads = ({ token }) => {
               </thead>
               <tbody>
                 {leads.map((lead) => (
-                  <tr key={lead._id} className="border-t border-gray-100 align-top">
+                  <tr key={lead._id} className="border-t border-gray-100 align-top transition-colors hover:bg-gray-50">
                     <td className="px-4 py-3 whitespace-nowrap text-gray-500">
                       {formatWhen(lead.lastSeenAt)}
                     </td>

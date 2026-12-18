@@ -4,7 +4,7 @@ import Title from "../components/Title";
 import { assets } from "../assets/assets";
 import CartTotal from "../components/CartTotal";
 import PriceTag from "../components/PriceTag";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { cartOfferPricing, offerLabel } from "../utils/offer";
 import { parseVariant, variantPrice } from "../utils/variant";
 
@@ -65,6 +65,12 @@ const Cart = () => {
           <p className="text-sm tracking-widest uppercase font-medium text-gray-400">
             Your cart is empty
           </p>
+          <Link
+            to="/collection"
+            className="mt-2 inline-flex items-center rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#F4F0EA] transition hover:-translate-y-0.5 hover:bg-[#7A3030] hover:shadow-md"
+          >
+            Continue shopping
+          </Link>
         </div>
       )}
 
@@ -86,7 +92,7 @@ const Cart = () => {
               <div className="flex-shrink-0">
                 <div
                   onClick={() => navigate(`/product/${item._id}`)}
-                  className="w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-lg bg-gray-50 border border-gray-100 cursor-pointer"
+                  className="h-20 w-20 cursor-pointer overflow-hidden rounded-xl border border-gray-100 bg-gray-50 transition duration-200 group-hover:shadow-md sm:h-24 sm:w-24"
                 >
                   <img
                     className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
@@ -233,7 +239,7 @@ const Cart = () => {
                   }
                   navigate("/place-order");
                 }}
-                className="w-full sm:w-auto sm:float-right flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-10 py-4 rounded hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-900 px-10 py-4 text-xs font-semibold uppercase tracking-[0.15em] text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:float-right sm:w-auto"
               >
                 Proceed to Checkout
                 <svg

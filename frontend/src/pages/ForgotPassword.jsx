@@ -33,7 +33,7 @@ const ForgotPassword = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center bg-white px-4 py-10">
-      <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-lg p-8">
+      <div className="w-full max-w-md rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] p-8 shadow-lg transition duration-200 hover:shadow-xl">
         <div className="text-center mb-8">
           <img
             src={assets.logo}
@@ -79,6 +79,9 @@ const ForgotPassword = () => {
               disabled={loading}
               className="btn btn-primary w-full px-8 py-4 text-xs font-semibold uppercase tracking-[0.15em]"
             >
+              {loading && (
+                <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              )}
               {loading ? "Please wait..." : "Send reset link"}
             </button>
           </form>

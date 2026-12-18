@@ -3,14 +3,17 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { assets } from "../assets/assets";
+import { Spinner } from "./Loader";
 
 const Login = ({ setToken }) => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const response = await http.post(`/api/user/admin`, {
@@ -28,12 +31,14 @@ const Login = ({ setToken }) => {
     } catch (error) {
       console.log(error);
       toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center w-full">
-      <div className="bg-white shadow-md rounded-lg px-8 py-6 max-w-md">
+    <div className="min-h-screen flex items-center justify-center w-full bg-gray-50 px-4">
+      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-7 shadow-lg transition duration-200 hover:-translate-y-0.5 hover:shadow-xl">
         <img
           src={assets.logo}
           alt="Charu Garments"
@@ -52,7 +57,7 @@ const Login = ({ setToken }) => {
               placeholder="your@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
               required
             />
           </div>
@@ -65,16 +70,18 @@ const Login = ({ setToken }) => {
               placeholder="Enter Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
               required
             />
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary mt-2 w-full rounded-md"
+            disabled={loading}
+            className="btn btn-primary mt-2 w-full rounded-xl py-2.5"
           >
-            Login
+            {loading && <Spinner className="h-4 w-4 border-white/30 border-t-white" />}
+            {loading ? "Signing in…" : "Login"}
           </button>
         </form>
       </div>

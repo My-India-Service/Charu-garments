@@ -63,7 +63,7 @@ export const PromoSlider = () => {
           type="button"
           aria-label="Previous offer"
           onClick={() => show(index - 1)}
-          className="absolute left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow sm:flex"
+          className="absolute left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow transition hover:scale-105 hover:bg-white sm:flex"
         >
           ‹
         </button>
@@ -71,7 +71,7 @@ export const PromoSlider = () => {
           type="button"
           aria-label="Next offer"
           onClick={() => show(index + 1)}
-          className="absolute right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow sm:flex"
+          className="absolute right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow transition hover:scale-105 hover:bg-white sm:flex"
         >
           ›
         </button>
@@ -83,8 +83,8 @@ export const PromoSlider = () => {
             type="button"
             aria-label={item.alt}
             onClick={() => setIndex(itemIndex)}
-            className={`h-1.5 rounded-full transition-all ${
-              itemIndex === index ? "w-7 bg-gray-900" : "w-2.5 bg-gray-300"
+            className={`h-1.5 rounded-full transition-all hover:bg-gray-500 ${
+              itemIndex === index ? "w-7 bg-gray-900 hover:bg-gray-900" : "w-2.5 bg-gray-300"
             }`}
           />
         ))}
@@ -111,7 +111,7 @@ const CategoryRail = ({ products }) => {
             type="button"
             aria-label="Scroll products left"
             onClick={() => scrollByCards(-1)}
-            className="absolute left-0 top-[38%] z-10 hidden h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-white text-lg text-[#1C1917] shadow sm:flex"
+            className="absolute left-0 top-[38%] z-10 hidden h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full bg-white text-lg text-[#1C1917] shadow transition hover:scale-105 hover:bg-[#1C1917] hover:text-white sm:flex"
           >
             ‹
           </button>
@@ -119,7 +119,7 @@ const CategoryRail = ({ products }) => {
             type="button"
             aria-label="Scroll products right"
             onClick={() => scrollByCards(1)}
-            className="absolute right-0 top-[38%] z-10 hidden h-9 w-9 translate-x-1/2 items-center justify-center rounded-full bg-white text-lg text-[#1C1917] shadow sm:flex"
+            className="absolute right-0 top-[38%] z-10 hidden h-9 w-9 translate-x-1/2 items-center justify-center rounded-full bg-white text-lg text-[#1C1917] shadow transition hover:scale-105 hover:bg-[#1C1917] hover:text-white sm:flex"
           >
             ›
           </button>
@@ -182,21 +182,22 @@ export const CategoryBanners = () => {
             </div>
             <Link
               to={shopPath(item.name)}
-              className="shrink-0 text-sm font-medium text-[#7A3030] hover:text-[#5C2424]"
+              className="group shrink-0 text-sm font-medium text-[#7A3030] transition-colors hover:text-[#5C2424]"
             >
-              View all ›
+              View all
+              <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"> ›</span>
             </Link>
           </div>
 
           {item.banner ? (
             <Link
               to={shopPath(item.name)}
-              className="-mx-4 block overflow-hidden sm:-mx-[5vw] md:-mx-[7vw] lg:-mx-[9vw]"
+              className="group -mx-4 block overflow-hidden sm:-mx-[5vw] md:-mx-[7vw] lg:-mx-[9vw]"
             >
               <img
                 src={item.banner}
                 alt={`${item.name} collection`}
-                className="block h-auto w-full"
+                className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.02]"
               />
             </Link>
           ) : null}

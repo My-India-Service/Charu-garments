@@ -6,7 +6,7 @@ const Categories = () => {
       <CategoryGrid
         showViewAll={false}
         title="All categories"
-        subtitle="Browse every category and type we stock — tap a circle to shop"
+        subtitle="Browse every category and type we stock — hover a circle, then shop"
       />
     </div>
   );

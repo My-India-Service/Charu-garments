@@ -80,7 +80,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 ${
                   isActive
                     ? "bg-slate-900 text-white shadow-sm"
-                    : "text-gray-500 hover:bg-gray-100 hover:text-slate-900"
+                    : "text-gray-500 hover:translate-x-0.5 hover:bg-gray-100 hover:text-slate-900"
                 }`
               }
             >

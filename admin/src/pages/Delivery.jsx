@@ -275,7 +275,7 @@ const Delivery = ({ token }) => {
 
       <form
         onSubmit={saveCarrier}
-        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 gap-4"
+        className="grid gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
       >
         <div className="sm:col-span-2">
           <h2 className="text-base font-medium text-gray-800">Shipping service</h2>
@@ -493,7 +493,7 @@ const Delivery = ({ token }) => {
 
       <form
         onSubmit={saveSettings}
-        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 gap-4"
+        className="grid gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
       >
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-gray-600">Default delivery charge</span>
@@ -564,7 +564,7 @@ const Delivery = ({ token }) => {
 
       <form
         onSubmit={addRule}
-        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+        className="grid items-end gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2 lg:grid-cols-4"
       >
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-gray-600">Applies to</span>
@@ -628,7 +628,7 @@ const Delivery = ({ token }) => {
         </div>
       </form>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
@@ -647,7 +647,7 @@ const Delivery = ({ token }) => {
               </tr>
             )}
             {settings.rules?.map((item) => (
-              <tr key={item._id} className="border-t border-gray-100">
+              <tr key={item._id} className="border-t border-gray-100 transition-colors hover:bg-gray-50">
                 <td className="px-4 py-3 capitalize">{item.scope}</td>
                 <td className="px-4 py-3 capitalize">{item.value}</td>
                 <td className="px-4 py-3">
@@ -678,7 +678,7 @@ const Delivery = ({ token }) => {
 
       <form
         onSubmit={addFastRule}
-        className="bg-white border border-gray-200 rounded-xl p-5 grid sm:grid-cols-2 gap-4 items-end"
+        className="grid items-end gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
       >
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-gray-600">Pincode</span>
@@ -716,7 +716,7 @@ const Delivery = ({ token }) => {
         </div>
       </form>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
@@ -734,7 +734,7 @@ const Delivery = ({ token }) => {
               </tr>
             )}
             {settings.fastRules?.map((item) => (
-              <tr key={item._id} className="border-t border-gray-100">
+              <tr key={item._id} className="border-t border-gray-100 transition-colors hover:bg-gray-50">
                 <td className="px-4 py-3">{item.pincode}</td>
                 <td className="px-4 py-3">
                   {currency}

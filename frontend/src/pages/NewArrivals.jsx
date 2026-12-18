@@ -32,9 +32,9 @@ const NewArrivals = () => {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="text-center text-sm text-gray-500 py-16">
-          No new arrivals yet. Check back soon.
-        </p>
+        <div className="rounded-2xl border border-[#E6DFD6] bg-white px-6 py-16 text-center shadow-sm">
+          <p className="text-sm text-gray-500">No new arrivals yet. Check back soon.</p>
+        </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 gap-y-7 sm:gap-y-8">
           {items.map((item) => (

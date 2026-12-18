@@ -739,7 +739,7 @@ const PlaceOrder = () => {
         )}
 
         {walletBalance > 0 && (
-          <label className="mt-6 flex items-start gap-3 rounded-lg border border-gray-200 p-3.5 cursor-pointer">
+          <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3.5 transition hover:border-gray-400 hover:bg-gray-50">
             <input
               type="checkbox"
               checked={useWallet}

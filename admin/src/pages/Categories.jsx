@@ -2,6 +2,7 @@ import http from "../api/http";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { SIZE_TYPES, sizeTypeLabel } from "../utils/sizes";
+import { PageLoader } from "../components/Loader";
 
 const Categories = ({ token }) => {
   const [categories, setCategories] = useState([]);
@@ -111,7 +112,7 @@ const Categories = ({ token }) => {
 
       <form
         onSubmit={addCategory}
-        className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4 flex flex-col sm:flex-row gap-2"
+        className="mb-4 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:shadow-md sm:flex-row"
       >
         <input
           value={name}
@@ -128,13 +129,13 @@ const Categories = ({ token }) => {
       </form>
 
       {loading ? (
-        <p className="text-sm text-gray-400">Loading categories...</p>
+        <PageLoader label="Loading categories" />
       ) : (
         <div className="flex flex-col gap-3">
           {categories.map((category, index) => (
             <article
               key={category._id}
-              className="bg-white border border-gray-200 rounded-xl shadow-sm p-4"
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">

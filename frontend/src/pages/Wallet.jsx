@@ -27,7 +27,7 @@ const WalletPage = () => {
 
   return (
     <div className="border-t border-gray-200 pt-10 pb-16 max-w-2xl mx-auto">
-      <div className="rounded-2xl bg-gray-900 text-white p-6">
+      <div className="rounded-2xl bg-gray-900 p-6 text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
         <div className="flex items-center gap-2 text-gray-300 text-xs uppercase tracking-[0.15em]">
           <Wallet size={16} />
           Wallet balance
@@ -45,7 +45,10 @@ const WalletPage = () => {
         Activity
       </h2>
       {loading ? (
-        <p className="mt-4 text-sm text-gray-400">Loading wallet...</p>
+        <div className="mt-4 flex items-center gap-2 text-sm text-gray-400">
+          <span className="h-4 w-4 rounded-full border-2 border-gray-200 border-t-gray-800 animate-spin" />
+          Loading wallet
+        </div>
       ) : transactions.length === 0 ? (
         <p className="mt-4 text-sm text-gray-400">No wallet activity yet.</p>
       ) : (
@@ -53,7 +56,7 @@ const WalletPage = () => {
           {transactions.map((entry) => (
             <div
               key={entry._id}
-              className="flex items-start justify-between gap-3 px-4 py-3"
+              className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F4F0EA]"
             >
               <div>
                 <p className="text-sm text-gray-800">{entry.note || entry.source}</p>

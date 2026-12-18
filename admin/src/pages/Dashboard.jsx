@@ -30,9 +30,9 @@ const when = (value) => {
 };
 
 const Card = ({ label, value, hint }) => (
-  <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+  <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
     <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">{label}</p>
-    <p className="mt-2 text-xl font-semibold text-gray-900">{value}</p>
+    <p className={`mt-2 text-xl font-semibold text-gray-900 ${value === "—" ? "animate-pulse text-gray-300" : ""}`}>{value}</p>
     {hint ? <p className="mt-1 text-xs text-gray-400">{hint}</p> : null}
   </div>
 );
@@ -123,7 +123,7 @@ const Dashboard = ({ token }) => {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm lg:col-span-3">
+        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md lg:col-span-3">
           <p className="text-sm font-semibold text-gray-800">Sales, last 7 days</p>
           <div className="mt-4 flex h-40 items-end gap-2">
             {(data?.days || Array.from({ length: 7 })).map((day, index) => (
@@ -143,7 +143,7 @@ const Dashboard = ({ token }) => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm lg:col-span-2">
+        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md lg:col-span-2">
           <p className="text-sm font-semibold text-gray-800">Orders by status</p>
           <ul className="mt-4 space-y-2.5">
             {(data?.statuses || []).map((row) => (
@@ -165,7 +165,7 @@ const Dashboard = ({ token }) => {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:col-span-3">
+        <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-200 hover:shadow-md lg:col-span-3">
           <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
             <p className="text-sm font-semibold text-gray-800">Recent orders</p>
             <Link to="/orders" className="btn btn-ghost px-2 py-1 text-xs text-gray-500 hover:text-gray-900">
@@ -187,7 +187,7 @@ const Dashboard = ({ token }) => {
                 </thead>
                 <tbody>
                   {(data?.recent || []).map((order) => (
-                    <tr key={order.id} className="border-t border-gray-100">
+                    <tr key={order.id} className="border-t border-gray-100 transition-colors hover:bg-gray-50">
                       <td className="px-4 py-3 whitespace-nowrap text-gray-500">{when(order.date)}</td>
                       <td className="px-4 py-3">
                         <p className="font-medium text-gray-900">{order.name}</p>
@@ -208,7 +208,7 @@ const Dashboard = ({ token }) => {
         </section>
 
         <div className="space-y-4 lg:col-span-2">
-          <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-gray-800">Top products</p>
               <Link to="/list" className="btn btn-ghost px-2 py-1 text-xs text-gray-500 hover:text-gray-900">
@@ -220,7 +220,7 @@ const Dashboard = ({ token }) => {
                 <li className="text-sm text-gray-500">No sales yet.</li>
               ) : (
                 (data?.topProducts || []).map((item) => (
-                  <li key={item.name} className="flex items-start justify-between gap-3 text-sm">
+                  <li key={item.name} className="-mx-2 flex items-start justify-between gap-3 rounded-lg px-2 py-1.5 text-sm transition hover:bg-gray-50">
                     <span className="text-gray-800">{item.name}</span>
                     <span className="shrink-0 text-right text-xs text-gray-500">
                       {item.quantity} sold
@@ -233,14 +233,14 @@ const Dashboard = ({ token }) => {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+          <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <p className="text-sm font-semibold text-gray-800">Payments</p>
             <ul className="mt-3 space-y-2">
               {(data?.payments || []).length === 0 && !loading ? (
                 <li className="text-sm text-gray-500">No payments yet.</li>
               ) : (
                 (data?.payments || []).map((row) => (
-                  <li key={row.method} className="flex items-center justify-between text-sm">
+                  <li key={row.method} className="-mx-2 flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition hover:bg-gray-50">
                     <span className="text-gray-700">{row.method}</span>
                     <span className="text-gray-500">
                       {row.count} · {rupee(row.revenue)}

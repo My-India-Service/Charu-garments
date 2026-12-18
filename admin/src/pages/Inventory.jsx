@@ -1,6 +1,7 @@
 import http from "../api/http";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
+import { PageLoader } from "../components/Loader";
 import {
   AlertTriangle,
   CircleHelp,
@@ -243,7 +244,7 @@ const Inventory = ({ token }) => {
         {cards.map(({ label, value, icon: Icon, tone }) => (
           <div
             key={label}
-            className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
+            className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center ${tone}`}
@@ -288,9 +289,7 @@ const Inventory = ({ token }) => {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-gray-200 rounded-xl py-16 text-center text-sm text-gray-400">
-          Loading inventory...
-        </div>
+        <PageLoader label="Loading inventory" />
       ) : visible.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl py-16 text-center">
           <p className="text-sm font-medium text-gray-500">No products match</p>
@@ -307,7 +306,7 @@ const Inventory = ({ token }) => {
             return (
               <article
                 key={product._id}
-                className="bg-white border border-gray-200 rounded-xl shadow-sm p-4"
+                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex gap-3">
                   <div className="w-14 h-14 rounded-lg overflow-hidden border border-gray-100 bg-gray-50 flex-shrink-0">

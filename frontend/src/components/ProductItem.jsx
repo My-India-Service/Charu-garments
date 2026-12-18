@@ -31,8 +31,8 @@ const ProductItem = ({
     .filter((color) => color.name);
 
   return (
-    <Link className="group block text-[#1C1917]" to={`/product/${id}`}>
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#EBE6DF]">
+    <Link className="group block text-[#1C1917] transition-transform duration-300 hover:-translate-y-1" to={`/product/${id}`}>
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#EBE6DF] shadow-sm transition-shadow duration-300 group-hover:shadow-lg">
         <img
           className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
           src={image[0]}

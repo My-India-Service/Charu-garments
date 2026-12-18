@@ -65,7 +65,7 @@ const Settings = ({ token }) => {
 
       <form
         onSubmit={onSubmit}
-        className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col gap-4 max-w-xl"
+        className="flex max-w-xl flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md"
       >
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-gray-600">Contact number</span>

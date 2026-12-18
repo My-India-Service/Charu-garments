@@ -42,7 +42,7 @@ const App = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       <Toaster
         position="top-center"
         reverseOrder={false}

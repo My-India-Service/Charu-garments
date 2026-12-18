@@ -5,6 +5,7 @@ import { categoryBanners } from "../components/HomeBanners";
 import { assets } from "../assets/assets";
 import Title from "../components/Title";
 import ProductItem from "../components/ProductItem";
+import { ProductSkeletons } from "../components/Loader";
 
 const PRICE_RANGES = [
   { id: "0-299", label: "Under ₹299", min: 0, max: 299 },
@@ -39,7 +40,7 @@ const productColors = (item) => {
 };
 
 const Collection = () => {
-  const { products, search, showSearch, categories: catalog } = useContext(ShopContext);
+  const { products, productsLoading, search, showSearch, categories: catalog } = useContext(ShopContext);
   const [params] = useSearchParams();
 
   const [showFilter, setShowFilter] = useState(false);
@@ -221,7 +222,7 @@ const Collection = () => {
       <div className="w-full flex-shrink-0 sm:sticky sm:top-32 sm:w-60 sm:min-w-[15rem] sm:self-start">
         <button
           onClick={() => setShowFilter(!showFilter)}
-          className="mb-2 flex w-full items-center justify-between rounded border border-gray-200 bg-gray-50 px-4 py-3 sm:hidden"
+          className="mb-2 flex w-full items-center justify-between rounded-xl border border-[#E6DFD6] bg-white px-4 py-3 transition hover:border-[#7A3030] hover:shadow-sm sm:hidden"
         >
           <div className="flex items-center gap-2">
             <svg
@@ -462,11 +463,14 @@ const Collection = () => {
         </div>
 
         <p className="mb-5 text-xs text-gray-400">
-          {filterProducts.length}{" "}
-          {filterProducts.length === 1 ? "product" : "products"}
+          {productsLoading && !filterProducts.length
+            ? "Loading products"
+            : `${filterProducts.length} ${filterProducts.length === 1 ? "product" : "products"}`}
         </p>
 
-        {filterProducts.length > 0 ? (
+        {productsLoading && !filterProducts.length ? (
+          <ProductSkeletons />
+        ) : filterProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 gap-y-6 sm:gap-4 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4">
             {filterProducts.map((item) => (
               <ProductItem
@@ -486,7 +490,7 @@ const Collection = () => {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E6DFD6] bg-white py-24 text-center shadow-sm">
             <p className="mb-3 text-4xl text-gray-300">∅</p>
             <p className="text-sm text-gray-400">No products match your filters.</p>
             {activeFilterCount > 0 && (

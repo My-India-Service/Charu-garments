@@ -46,7 +46,7 @@ const ReferralCard = () => {
   };
 
   return (
-    <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4">
+    <div className="mb-6 rounded-2xl border border-[#E6DFD6] bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <p className="text-[10.5px] tracking-[0.16em] uppercase text-gray-400">Refer and earn</p>
       <p className="mt-1 text-sm text-gray-600">
         {bonus.referrer > 0 || bonus.friend > 0
@@ -60,7 +60,7 @@ const ReferralCard = () => {
         <button
           type="button"
           onClick={copy}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-700"
+          className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-700 transition hover:-translate-y-0.5 hover:border-[#1C1917] hover:bg-[#1C1917] hover:text-white"
         >
           Copy share text
         </button>

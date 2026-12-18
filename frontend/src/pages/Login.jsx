@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { assets } from "../assets/assets";
+import { Spinner } from "../components/Loader";
 
 const Login = () => {
   const { token, setToken, backendUrl } = useContext(ShopContext);
@@ -87,7 +88,7 @@ const Login = () => {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-[#E6DFD6] bg-[#FBF9F6] p-8 shadow-[0_18px_50px_rgba(28,25,23,0.06)]">
+      <div className="w-full max-w-md rounded-3xl border border-[#E6DFD6] bg-[#FBF9F6] p-8 shadow-[0_18px_50px_rgba(28,25,23,0.06)] transition duration-200 hover:shadow-[0_22px_55px_rgba(28,25,23,0.1)]">
         <div className="text-center mb-8">
           <img
             src={assets.logo}
@@ -198,6 +199,7 @@ const Login = () => {
             disabled={loading}
             className="w-full mt-2 flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-8 py-4 rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
           >
+            {loading && <Spinner className="h-4 w-4 border-white/30 border-t-white" />}
             {loading
               ? "Please wait..."
               : currentState === "Login"

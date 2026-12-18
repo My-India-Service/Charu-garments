@@ -20,7 +20,7 @@ const NewsletterBox = () => {
   };
 
   return (
-    <div className="mb-4 rounded-3xl border border-[#E6DFD6] bg-[#FBF9F6] px-6 py-12 text-center sm:px-10 sm:py-16">
+    <div className="mb-4 rounded-3xl border border-[#E6DFD6] bg-[#FBF9F6] px-6 py-12 text-center shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:px-10 sm:py-16">
       <p className="text-xs uppercase tracking-[0.32em] text-[#8A8178]">
         Newsletter
       </p>

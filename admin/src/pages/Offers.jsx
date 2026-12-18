@@ -119,7 +119,7 @@ const Offers = ({ token }) => {
   };
 
   const inputClass =
-    "w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg bg-white";
+    "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm transition hover:border-gray-300 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/5";
 
   return (
     <div className="w-full px-2 sm:px-4 flex flex-col gap-8">
@@ -130,7 +130,7 @@ const Offers = ({ token }) => {
         </p>
         <form
           onSubmit={addBanner}
-          className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
         >
           <input
             required
@@ -181,7 +181,7 @@ const Offers = ({ token }) => {
           {banners.map((banner) => (
             <article
               key={banner._id}
-              className="bg-white border border-gray-200 rounded-xl p-3 flex gap-3"
+              className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <img
                 src={banner.image}
@@ -223,7 +223,7 @@ const Offers = ({ token }) => {
         </p>
         <form
           onSubmit={addCoupon}
-          className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:shadow-md sm:grid-cols-2"
         >
           <input
             required
@@ -308,7 +308,7 @@ const Offers = ({ token }) => {
           {coupons.map((coupon) => (
             <article
               key={coupon._id}
-              className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <p className="text-sm font-semibold text-gray-800">{coupon.code}</p>

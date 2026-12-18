@@ -128,7 +128,7 @@ const Orders = () => {
                 className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all whitespace-nowrap ${
                   statusFilter === f
                     ? "bg-gray-900 text-white border-gray-900"
-                    : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
+                    : "bg-white text-gray-600 border-gray-200 hover:-translate-y-0.5 hover:border-[#7A3030] hover:text-[#1C1917]"
                 }`}
               >
                 {f}
@@ -208,7 +208,7 @@ const Orders = () => {
                 onClick={() =>
                   navigate(`/orders/${order._id}`, { state: { order } })
                 }
-                className="w-full text-left flex items-center gap-4 p-4 rounded-2xl border border-gray-100 bg-white hover:border-gray-300 hover:shadow-sm active:scale-[0.99] transition-all duration-200"
+                className="group flex w-full items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E6DFD6] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
               >
                 {/* Thumbnail */}
                 <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">

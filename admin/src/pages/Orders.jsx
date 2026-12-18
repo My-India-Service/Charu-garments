@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Loader2,
 } from "lucide-react";
+import { PageLoader } from "../components/Loader";
 
 const STATUS_CONFIG = {
   "Order Placed": {
@@ -152,6 +153,7 @@ const matchesDateFilter = (order, filterKey, customRange) => {
 
 const Orders = ({ token }) => {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [refundLoading, setRefundLoading] = useState(new Set());
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -182,6 +184,8 @@ const Orders = ({ token }) => {
       }
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -377,7 +381,7 @@ const Orders = ({ token }) => {
         </div>
 
         {/* ── Search & Filter Panel (normal page flow, no sticky) ── */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm mb-6 overflow-hidden">
+        <div className="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:shadow-md">
           <div className="px-4 sm:px-5 pt-4 pb-4 space-y-3">
             {/* Search + Date row */}
             <div className="flex flex-col sm:flex-row gap-2.5">
@@ -564,7 +568,7 @@ const Orders = ({ token }) => {
             return (
               <div
                 key={order._id}
-                className={`rounded-2xl border bg-white shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md ${
+                className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${
                   isCancelled ? "border-red-100 opacity-80" : "border-gray-200"
                 }`}
               >
@@ -800,7 +804,9 @@ const Orders = ({ token }) => {
         </div>
 
         {/* ── Empty States ── */}
-        {orders.length === 0 && (
+        {loading && <PageLoader label="Loading orders" />}
+
+        {!loading && orders.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white border border-gray-200 shadow-sm mb-4">
               <img

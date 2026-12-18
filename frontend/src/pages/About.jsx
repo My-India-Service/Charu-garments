@@ -8,16 +8,16 @@ const About = () => {
   return (
     <div className="px-4 sm:px-0">
       {/* Header */}
-      <div className="text-2xl text-center pt-8 border-t border-gray-200 mb-10">
+      <div className="text-2xl text-center pt-8 border-t border-[#E6DFD6] mb-10">
         <Title text1={"ABOUT"} text2={"US"} />
       </div>
 
       {/* Story Section */}
       <div className="flex flex-col md:flex-row gap-10 lg:gap-16 mb-20 items-stretch">
         {/* Image */}
-        <div className="w-full md:max-w-[450px] flex-shrink-0 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
+        <div className="group w-full md:max-w-[450px] flex-shrink-0 overflow-hidden rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
           <img
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             src={assets.about_img}
             alt="About Charu Garments"
           />
@@ -68,10 +68,10 @@ const About = () => {
         <Title text1={"WHY"} text2={"CHOOSE US"} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 mb-20 rounded-xl border border-gray-100 overflow-hidden">
+      <div className="mb-20 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Quality */}
-        <div className="flex flex-col gap-4 px-8 py-10 border-b sm:border-b-0 sm:border-r border-gray-100 hover:bg-gray-50 transition-all duration-300">
-          <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+        <div className="group flex flex-col gap-4 rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] px-8 py-10 transition-all duration-300 hover:-translate-y-1 hover:border-[#1C1917]/15 hover:shadow-md">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1917] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
 
@@ -87,8 +87,8 @@ const About = () => {
         </div>
 
         {/* Convenience */}
-        <div className="flex flex-col gap-4 px-8 py-10 border-b sm:border-b-0 sm:border-r border-gray-100 hover:bg-gray-50 transition-all duration-300">
-          <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+        <div className="group flex flex-col gap-4 rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] px-8 py-10 transition-all duration-300 hover:-translate-y-1 hover:border-[#1C1917]/15 hover:shadow-md">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1917] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
 
@@ -103,8 +103,8 @@ const About = () => {
         </div>
 
         {/* Customer Service */}
-        <div className="flex flex-col gap-4 px-8 py-10 hover:bg-gray-50 transition-all duration-300">
-          <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center">
+        <div className="group flex flex-col gap-4 rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] px-8 py-10 transition-all duration-300 hover:-translate-y-1 hover:border-[#1C1917]/15 hover:shadow-md">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1917] transition duration-200 group-hover:scale-105 group-hover:bg-[#7A3030]">
             <Headset className="w-5 h-5 text-white" />
           </div>
 
