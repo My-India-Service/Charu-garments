@@ -21,7 +21,12 @@ const adminAuth = async (req, res, next) => {
     }
 
     next();
-  } catch (error) {}
+  } catch (error) {
+    return res.json({
+      success: false,
+      message: "Not Authorized Login Again",
+    });
+  }
 };
 
 export default adminAuth;

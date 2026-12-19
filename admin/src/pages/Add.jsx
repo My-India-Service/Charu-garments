@@ -1,14 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { assets } from "../assets/assets";
+import React, { useState } from "react";
 import http from "../api/http";
 import { toast } from "react-hot-toast";
 import ColorFields, { buildStock, stockIsComplete, sizeRatesAreValid } from "../components/ColorFields";
 import SizeRateBox from "../components/SizeRateBox";
+import CategoryFields from "../components/CategoryFields";
 import {
   SIZE_TYPES,
-  detectSizeType,
   getSizes,
-  resolveSizeType,
   sizeFromStockKey,
   sizeHint,
 } from "../utils/sizes";
@@ -84,7 +82,6 @@ const Add = ({ token }) => {
   const [offerPrice, setOfferPrice] = useState("");
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
-  const [categories, setCategories] = useState([]);
   const [bestseller, setBestseller] = useState(false);
   const [newArrival, setNewArrival] = useState(false);
   const [sizes, setSizes] = useState([]);
@@ -94,61 +91,29 @@ const Add = ({ token }) => {
   const [sizeDeal, setSizeDeal] = useState({});
   const [loading, setLoading] = useState(false);
 
-  const activeCategories = categories.filter((item) => item.active !== false);
-  const selectedCategory = activeCategories.find((item) => item.name === category);
-  const activeSubs = (selectedCategory?.subCategories || []).filter(
-    (item) => item.active !== false,
-  );
-  const subSizeType = resolveSizeType(
-    activeSubs.find((item) => item.name === subCategory)?.sizeType,
-    subCategory,
-  );
-
-  useEffect(() => {
-    if (subCategory) setSizeType(subSizeType);
-  }, [subCategory, subSizeType]);
-
-  useEffect(() => {
-    http
-      .get("/api/category/admin", { headers: { token } })
-      .then((response) => {
-        if (!response.data.success) return;
-        const rows = response.data.categories || [];
-        setCategories(rows);
-        const first = rows.find((item) => item.active !== false);
-        const firstSub = first?.subCategories?.find((item) => item.active !== false);
-        if (first) setCategory(first.name);
-        if (firstSub) setSubCategory(firstSub.name);
-      })
-      .catch(() => toast.error("Could not load categories"));
-  }, [token]);
-
-  const handleCategoryChange = (e) => {
-    const nextName = e.target.value;
-    setCategory(nextName);
-    const next = categories.find((item) => item.name === nextName);
-    const firstSub = next?.subCategories?.find((item) => item.active !== false);
-    setSubCategory(firstSub?.name || "");
-    setSizes([]);
-    setStockQty({});
-  };
-
-  // When subCategory changes, clear sizes that don't exist in the new set
-  const handleSubCategoryChange = (e) => {
-    const newSub = e.target.value;
-    setSubCategory(newSub);
-    const nextType = resolveSizeType(
-      activeSubs.find((item) => item.name === newSub)?.sizeType,
-      newSub,
-    );
-    const validSizes = getSizes(nextType);
-    setSizeType(nextType);
-    setSizes((prev) => prev.filter((s) => validSizes.includes(s)));
-    setStockQty((prev) =>
-      Object.fromEntries(
-        Object.entries(prev).filter(([key]) => validSizes.includes(sizeFromStockKey(key))),
-      ),
-    );
+  const applyCategorySelection = ({
+    category: nextCategory,
+    subCategory: nextSub,
+    sizeType: nextType,
+  }) => {
+    const categoryChanged = nextCategory !== category;
+    const subChanged = nextSub !== subCategory;
+    setCategory(nextCategory);
+    setSubCategory(nextSub);
+    if (nextType) setSizeType(nextType);
+    if (categoryChanged || subChanged) {
+      const validSizes = getSizes(nextType || sizeType);
+      setSizes((prev) => (categoryChanged ? [] : prev.filter((s) => validSizes.includes(s))));
+      setStockQty((prev) =>
+        categoryChanged
+          ? {}
+          : Object.fromEntries(
+              Object.entries(prev).filter(([key]) =>
+                validSizes.includes(sizeFromStockKey(key)),
+              ),
+            ),
+      );
+    }
   };
 
   const changeSizeType = (nextType) => {
@@ -256,8 +221,6 @@ const Add = ({ token }) => {
         setMrp("");
         setOfferQty("");
         setOfferPrice("");
-        setCategory(activeCategories[0]?.name || "");
-        setSubCategory(activeSubs[0]?.name || "");
         setBestseller(false);
         setNewArrival(false);
         setSizes([]);
@@ -394,41 +357,14 @@ const Add = ({ token }) => {
         <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
           <p className={labelClass + " mb-4"}>Category & Pricing</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className={labelClass} htmlFor="category">
-                Category
-              </label>
-              <select
-                id="category"
-                className={inputClass}
-                value={category}
-                onChange={handleCategoryChange}
-              >
-                {activeCategories.map((item) => (
-                  <option key={item._id} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass} htmlFor="subCategory">
-                Sub Category
-              </label>
-              <select
-                id="subCategory"
-                className={inputClass}
-                value={subCategory}
-                onChange={handleSubCategoryChange}
-              >
-                {activeSubs.map((item) => (
-                  <option key={item.name} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CategoryFields
+              token={token}
+              category={category}
+              subCategory={subCategory}
+              onChange={applyCategorySelection}
+              selectClass={inputClass}
+              labelClass={labelClass}
+            />
 
             <div>
               <label className={labelClass} htmlFor="price">

@@ -4,6 +4,7 @@ import { currency } from "../App";
 import { toast } from "react-hot-toast";
 import ColorFields, { buildStock, stockIsComplete, stockKey, sizeRatesAreValid } from "./ColorFields";
 import SizeRateBox from "./SizeRateBox";
+import CategoryFields from "./CategoryFields";
 import {
   SIZE_TYPES,
   detectSizeType,
@@ -204,7 +205,6 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
     removeImages: [],
   });
   const [editLoading, setEditLoading] = useState(false);
-  const [categories, setCategories] = useState([]);
   const [colors, setColors] = useState(
     (product.colors || []).map((color) => ({
       name: color.name,
@@ -231,18 +231,6 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
   });
   const modalRef = useRef(null);
 
-  const activeCategories = categories.filter((item) => item.active !== false);
-  const categoryOptions = activeCategories.some((item) => item.name === editForm.category)
-    ? activeCategories
-    : [
-        ...activeCategories,
-        { _id: "current", name: editForm.category, active: true, subCategories: editForm.subCategory ? [{ name: editForm.subCategory, active: true, sizeType: editForm.subCategory === "Bottomwear" ? "bottom" : "apparel" }] : [] },
-      ];
-  const selectedCategory =
-    categories.find((item) => item.name === editForm.category) || categoryOptions[0];
-  const activeSubs = (selectedCategory?.subCategories || []).filter(
-    (item) => item.active !== false || item.name === editForm.subCategory,
-  );
   const [sizeType, setSizeType] = useState(() =>
     detectSizeType(
       product.sizes,
@@ -253,45 +241,20 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
     ),
   );
 
-  useEffect(() => {
-    http
-      .get("/api/category/admin", { headers: { token } })
-      .then((response) => {
-        if (response.data.success) setCategories(response.data.categories || []);
-      })
-      .catch(() => {});
-  }, [token]);
-
   const setField = (key) => (val) => setEditForm((f) => ({ ...f, [key]: val }));
   const onFieldChange = (key) => (e) => setField(key)(e.target.value);
 
-  // When subCategory changes, clear sizes incompatible with new set
-  const handleCategoryChange = (e) => {
-    const nextName = e.target.value;
-    const next = categories.find((item) => item.name === nextName);
-    const firstSub = next?.subCategories?.find((item) => item.active !== false);
-    const nextType = resolveSizeType(firstSub?.sizeType, firstSub?.name);
-    const validSizes = getSizes(nextType);
-    setSizeType(nextType);
+  const applyCategorySelection = ({
+    category,
+    subCategory,
+    sizeType: nextType,
+  }) => {
+    const validSizes = getSizes(nextType || sizeType);
+    setSizeType(nextType || sizeType);
     setEditForm((f) => ({
       ...f,
-      category: nextName,
-      subCategory: firstSub?.name || "",
-      sizes: f.sizes.filter((s) => validSizes.includes(s)),
-    }));
-  };
-
-  const handleSubCategoryChange = (e) => {
-    const newSub = e.target.value;
-    const nextType = resolveSizeType(
-      activeSubs.find((item) => item.name === newSub)?.sizeType,
-      newSub,
-    );
-    const validSizes = getSizes(nextType);
-    setSizeType(nextType);
-    setEditForm((f) => ({
-      ...f,
-      subCategory: newSub,
+      category,
+      subCategory,
       sizes: f.sizes.filter((s) => validSizes.includes(s)),
     }));
   };
@@ -526,38 +489,15 @@ const EditProductModal = ({ product, token, onClose, fetchList }) => {
 
           {/* Category + Sub Category */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                Category
-              </label>
-              <select
-                value={editForm.category}
-                onChange={handleCategoryChange}
-                className="w-full rounded-2xl border border-gray-200 px-3 sm:px-4 py-3.5 text-[15px] text-gray-900 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-200 transition-all"
-              >
-                {categoryOptions.map((item) => (
-                  <option key={item._id || item.name} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
-                Sub Category
-              </label>
-              <select
-                value={editForm.subCategory}
-                onChange={handleSubCategoryChange}
-                className="w-full rounded-2xl border border-gray-200 px-3 sm:px-4 py-3.5 text-[15px] text-gray-900 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-200 transition-all"
-              >
-                {activeSubs.map((item) => (
-                  <option key={item.name} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CategoryFields
+              token={token}
+              category={editForm.category}
+              subCategory={editForm.subCategory}
+              onChange={applyCategorySelection}
+              keepCurrent
+              selectClass="w-full rounded-2xl border border-gray-200 px-3 sm:px-4 py-3.5 text-[15px] text-gray-900 bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-200 transition-all"
+              labelClass="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
