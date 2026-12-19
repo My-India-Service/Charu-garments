@@ -3,7 +3,9 @@ import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
-import { assets } from "../assets/assets";
+import AuthShell from "../components/AuthShell";
+import AuthField from "../components/AuthField";
+import { Lock } from "lucide-react";
 
 const ResetPassword = () => {
   const { backendUrl } = useContext(ShopContext);
@@ -44,77 +46,53 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-white px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#E6DFD6] bg-[#FBF9F6] p-8 shadow-lg transition duration-200 hover:shadow-xl">
-        <div className="text-center mb-8">
-          <img
-            src={assets.logo}
-            alt="Charu Garments"
-            className="w-28 h-28 object-contain mx-auto mb-4"
-          />
-          <p className="text-3xl font-semibold text-gray-900">New password</p>
-          <p className="text-sm text-gray-500 mt-2">
-            Choose a password with at least 8 characters.
-          </p>
+    <AuthShell
+      eyebrow="Account recovery"
+      title="New password"
+      subtitle="Choose a password with at least 8 characters."
+    >
+      {!token ? (
+        <div className="rounded-2xl border border-[#E6DFD6] bg-white px-5 py-6 text-center">
+          <p className="text-sm text-[#8A8178]">This reset link is missing or invalid.</p>
+          <Link
+            to="/forgot-password"
+            className="mt-5 inline-block text-sm font-semibold text-[#1C1917] underline-offset-4 transition hover:text-[#7A3030] hover:underline"
+          >
+            Request a new link
+          </Link>
         </div>
-
-        {!token ? (
-          <div className="text-center">
-            <p className="text-sm text-gray-600">This reset link is missing or invalid.</p>
-            <Link
-              to="/forgot-password"
-              className="inline-block mt-6 text-sm font-medium text-black hover:underline"
-            >
-              Request a new link
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={onSubmit} className="space-y-5">
-            <div className="relative">
-              <input
-                type="password"
-                id="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white"
-                placeholder="New password"
-                required
-              />
-              <label
-                htmlFor="new-password"
-                className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-              >
-                New password
-              </label>
-            </div>
-            <div className="relative">
-              <input
-                type="password"
-                id="confirm-password"
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white"
-                placeholder="Confirm password"
-                required
-              />
-              <label
-                htmlFor="confirm-password"
-                className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-              >
-                Confirm password
-              </label>
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary w-full px-8 py-4 text-xs font-semibold uppercase tracking-[0.15em]"
-            >
-              {loading ? "Please wait..." : "Update password"}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+      ) : (
+        <form onSubmit={onSubmit} className="space-y-4">
+          <AuthField
+            id="new-password"
+            label="New password"
+            icon={Lock}
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <AuthField
+            id="confirm-password"
+            label="Confirm password"
+            icon={Lock}
+            type="password"
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1C1917] px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {loading ? "Please wait..." : "Update password"}
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 };
 

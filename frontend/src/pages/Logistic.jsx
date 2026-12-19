@@ -1,6 +1,7 @@
 import http from "../api/http";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
+import { Eye, EyeOff, Lock, Mail, Truck } from "lucide-react";
 
 const inputClass =
   "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none transition hover:border-stone-300 focus:border-stone-500 focus:ring-2 focus:ring-stone-900/5";
@@ -66,6 +67,7 @@ const Logistic = () => {
   const [token, setToken] = useState(() => localStorage.getItem("logisticToken") || "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [tab, setTab] = useState("shipments");
   const [rows, setRows] = useState([]);
@@ -218,43 +220,104 @@ const Logistic = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-stone-100 text-stone-900">
-        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
-          <p className="text-xs uppercase tracking-[0.2em] text-stone-500">Charu Store</p>
-          <h1 className="mt-2 text-3xl font-semibold">Logistics</h1>
-          <p className="mt-2 text-sm text-stone-500">
-            Riders, local zones, and shipment assignment. This page is separate from the store and the admin dashboard.
-          </p>
-          <form onSubmit={signIn} className="mt-8 space-y-3 rounded-2xl bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-            <label className="block text-sm">
-              Email
-              <input
-                className={`${inputClass} mt-1`}
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              Password
-              <input
-                className={`${inputClass} mt-1`}
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={signingIn}
-              className={`${btnPrimaryLg} w-full py-3`}
-            >
-              {signingIn && <Spinner />}
-              {signingIn ? "Signing in…" : "Open logistics"}
-            </button>
-          </form>
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1C1917] px-4 py-10 text-[#1C1917]">
+        <div className="pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full bg-[#7A3030]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.1] [background-image:linear-gradient(rgba(244,240,234,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(244,240,234,0.28)_1px,transparent_1px)] [background-size:30px_30px]" />
+
+        <div className="relative grid w-full max-w-4xl overflow-hidden rounded-[28px] border border-white/10 bg-[#FBF9F6] shadow-[0_30px_80px_rgba(0,0,0,0.35)] transition duration-300 hover:shadow-[0_34px_90px_rgba(0,0,0,0.42)] md:grid-cols-2">
+          <aside className="hidden flex-col justify-between bg-[#1C1917] px-10 py-12 text-[#F4F0EA] md:flex">
+            <div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F4F0EA] text-[#1C1917] transition duration-300 hover:scale-105">
+                <Truck size={26} strokeWidth={1.75} />
+              </div>
+              <p className="mt-8 text-[11px] uppercase tracking-[0.28em] text-[#C9BFB3]">
+                Charu Store
+              </p>
+              <h1 className="prata-regular mt-3 text-4xl leading-tight text-white">Logistics</h1>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#C9BFB3]">
+                Riders, local zones, and shipment assignment. This page is separate from the store and the admin dashboard.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-[#F4F0EA] transition hover:bg-white/10">
+              Staff access for dispatch and rider operations
+            </div>
+          </aside>
+
+          <div className="px-6 py-8 sm:px-10 sm:py-10">
+            <div className="mb-6 flex items-center gap-3 md:hidden">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1C1917] text-[#F4F0EA]">
+                <Truck size={22} strokeWidth={1.75} />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#8A8178]">Charu Store</p>
+                <p className="font-semibold">Logistics</p>
+              </div>
+            </div>
+
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7A3030]">
+              Dispatch login
+            </p>
+            <h2 className="prata-regular mt-2 text-3xl">Open logistics</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#8A8178]">
+              Sign in to assign riders, book couriers, and update shipment status.
+            </p>
+
+            <form onSubmit={signIn} className="mt-8 space-y-4">
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A8178]">
+                  Email
+                </span>
+                <div className="group relative">
+                  <Mail
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A8178] transition group-focus-within:text-[#1C1917]"
+                  />
+                  <input
+                    className="w-full rounded-2xl border border-[#E6DFD6] bg-white py-3.5 pl-11 pr-4 text-sm outline-none transition duration-200 hover:border-[#C9BFB3] focus:border-[#1C1917] focus:shadow-[0_0_0_4px_rgba(28,25,23,0.06)]"
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                  />
+                </div>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A8178]">
+                  Password
+                </span>
+                <div className="group relative">
+                  <Lock
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A8178] transition group-focus-within:text-[#1C1917]"
+                  />
+                  <input
+                    className="w-full rounded-2xl border border-[#E6DFD6] bg-white py-3.5 pl-11 pr-11 text-sm outline-none transition duration-200 hover:border-[#C9BFB3] focus:border-[#1C1917] focus:shadow-[0_0_0_4px_rgba(28,25,23,0.06)]"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((open) => !open)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#8A8178] transition hover:bg-[#F4F0EA] hover:text-[#1C1917]"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </label>
+              <button
+                type="submit"
+                disabled={signingIn}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1C1917] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+              >
+                {signingIn && <Spinner />}
+                {signingIn ? "Signing in…" : "Open logistics"}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );

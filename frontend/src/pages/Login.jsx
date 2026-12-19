@@ -3,8 +3,10 @@ import http from "../api/http";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
-import { assets } from "../assets/assets";
 import { Spinner } from "../components/Loader";
+import AuthShell from "../components/AuthShell";
+import AuthField from "../components/AuthField";
+import { ArrowRight, Gift, Lock, Mail, User } from "lucide-react";
 
 const Login = () => {
   const { token, setToken, backendUrl } = useContext(ShopContext);
@@ -19,6 +21,8 @@ const Login = () => {
   );
   const [loading, setLoading] = useState(false);
   const [signupBonus, setSignupBonus] = useState({ referrer: 0, friend: 0 });
+
+  const isLogin = currentState === "Login";
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
@@ -87,168 +91,127 @@ const Login = () => {
   }, [backendUrl]);
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-[#E6DFD6] bg-[#FBF9F6] p-8 shadow-[0_18px_50px_rgba(28,25,23,0.06)] transition duration-200 hover:shadow-[0_22px_55px_rgba(28,25,23,0.1)]">
-        <div className="text-center mb-8">
-          <img
-            src={assets.logo}
-            alt="Charu Garments"
-            className="w-28 h-28 object-contain mx-auto mb-4"
-          />
-          <p className="text-3xl font-semibold text-gray-900">{currentState}</p>
-          <p className="text-sm text-gray-500 mt-2">
-            Welcome back! Please enter your details.
-          </p>
-        </div>
-
-        <form onSubmit={onSubmitHandler} className="space-y-5">
-          {currentState === "Sign Up" && (
-            <div className="relative">
-              <input
-                type="text"
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white"
-                placeholder="Name"
-                required
-              />
-              <label
-                htmlFor="name"
-                className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-              >
-                Name
-              </label>
-            </div>
-          )}
-
-          <div className="relative">
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white"
-              placeholder="Email"
-              required
-            />
-            <label
-              htmlFor="email"
-              className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-            >
-              Email
-            </label>
-          </div>
-
-          <div className="relative">
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white"
-              placeholder="Password"
-              required
-            />
-            <label
-              htmlFor="password"
-              className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-            >
-              Password
-            </label>
-          </div>
-
-          {currentState === "Sign Up" && (
-            <div className="relative">
-              <input
-                type="text"
-                id="referral"
-                value={referralCode}
-                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                className="peer w-full border border-gray-200 rounded-lg py-3 px-4 text-sm text-gray-800 placeholder-transparent focus:outline-none focus:border-gray-900 transition-colors bg-white uppercase"
-                placeholder="Referral code"
-              />
-              <label
-                htmlFor="referral"
-                className="absolute left-4 -top-2 bg-white px-1 text-xs text-gray-500 transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-3.5 peer-focus:-top-2 peer-focus:text-xs peer-focus:text-gray-900"
-              >
-                Referral code (optional)
-              </label>
-              {(signupBonus.friend > 0 || signupBonus.referrer > 0) && (
-                <p className="mt-2 text-xs text-gray-500">
-                  You get ₹{signupBonus.friend} in your wallet. The person who invited you gets ₹{signupBonus.referrer}.
-                </p>
-              )}
-            </div>
-          )}
-
-          {currentState === "Login" && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => navigate("/forgot-password")}
-                className="text-sm text-gray-500 hover:text-black transition"
-              >
-                Forgot Password?
-              </button>
-            </div>
-          )}
-
+    <AuthShell
+      eyebrow={isLogin ? "Welcome back" : "Join the store"}
+      title={isLogin ? "Sign in" : "Create account"}
+      subtitle={
+        isLogin
+          ? "Enter your details to continue shopping, track orders, and manage your profile."
+          : "Create an account to save your details, follow orders, and collect wallet rewards."
+      }
+      footer={
+        <p className="text-center text-sm text-[#8A8178]">
+          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-2 flex items-center justify-center gap-2 bg-gray-900 text-white text-xs tracking-[0.15em] uppercase font-semibold px-8 py-4 rounded-lg hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
+            type="button"
+            onClick={() => setCurrentState(isLogin ? "Sign Up" : "Login")}
+            className="font-semibold text-[#1C1917] underline-offset-4 transition hover:text-[#7A3030] hover:underline"
           >
-            {loading && <Spinner className="h-4 w-4 border-white/30 border-t-white" />}
-            {loading
-              ? "Please wait..."
-              : currentState === "Login"
-                ? "Sign In"
-                : "Sign Up"}
-            {!loading && (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-                />
-              </svg>
-            )}
+            {isLogin ? "Create one" : "Sign in"}
           </button>
-        </form>
-
-        <div className="mt-8 text-center text-sm text-gray-500">
-          {currentState === "Login" ? (
-            <p>
-              Don't have an account?{" "}
-              <button
-                onClick={() => setCurrentState("Sign Up")}
-                className="font-medium text-black hover:underline"
-              >
-                Create one
-              </button>
-            </p>
-          ) : (
-            <p>
-              Already have an account?{" "}
-              <button
-                onClick={() => setCurrentState("Login")}
-                className="font-medium text-black hover:underline"
-              >
-                Login
-              </button>
-            </p>
-          )}
-        </div>
+        </p>
+      }
+    >
+      <div className="mb-6 grid grid-cols-2 rounded-2xl bg-[#EDE7DF] p-1">
+        {["Login", "Sign Up"].map((state) => (
+          <button
+            key={state}
+            type="button"
+            onClick={() => setCurrentState(state)}
+            className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+              currentState === state
+                ? "bg-white text-[#1C1917] shadow-sm"
+                : "text-[#8A8178] hover:text-[#1C1917]"
+            }`}
+          >
+            {state === "Login" ? "Sign in" : "Sign up"}
+          </button>
+        ))}
       </div>
-    </div>
+
+      <form onSubmit={onSubmitHandler} className="space-y-4">
+        {!isLogin && (
+          <AuthField
+            id="name"
+            label="Full name"
+            icon={User}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            required
+          />
+        )}
+
+        <AuthField
+          id="email"
+          label="Email"
+          icon={Mail}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+        />
+
+        <AuthField
+          id="password"
+          label="Password"
+          icon={Lock}
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete={isLogin ? "current-password" : "new-password"}
+          required
+        />
+
+        {!isLogin && (
+          <>
+            <AuthField
+              id="referral"
+              label="Referral code (optional)"
+              icon={Gift}
+              value={referralCode}
+              onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+              uppercase
+            />
+            {(signupBonus.friend > 0 || signupBonus.referrer > 0) && (
+              <p className="rounded-2xl border border-[#E6DFD6] bg-white px-4 py-3 text-xs leading-relaxed text-[#8A8178]">
+                You get ₹{signupBonus.friend} in your wallet. The person who invited you gets ₹
+                {signupBonus.referrer}.
+              </p>
+            )}
+          </>
+        )}
+
+        {isLogin && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => navigate("/forgot-password")}
+              className="text-sm text-[#8A8178] transition hover:text-[#7A3030]"
+            >
+              Forgot password?
+            </button>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="group mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1C1917] px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+        >
+          {loading && <Spinner className="h-4 w-4 border-white/30 border-t-white" />}
+          {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
+          {!loading && (
+            <ArrowRight
+              size={16}
+              strokeWidth={2}
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+          )}
+        </button>
+      </form>
+    </AuthShell>
   );
 };
 
